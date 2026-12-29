@@ -1,6 +1,6 @@
 /* bear.js — the two bears: sculpt, faces, and the rig that poses them (hands and arms live in hands.js). */
 (() => {
-  const S = window.Story, { D, sculpt, decal, stroke, kit, toy, group, G, col, INK, clamp, lerp, seg, smooth, once, Hand, SHAPE, limb, tube, reach } = S, HS = S.HAND.SIZE;
+  const S = window.Story, { D, sculpt, decal, stroke, kit, toy, group, G, col, INK, clamp, lerp, seg, smooth, once, Hand, SHAPE, limb, tube, reach } = S, { SIZE: HS, NF, TB, NV } = S.HAND;
   const { sin, cos, abs, sqrt, max, min, PI } = Math, T3 = THREE;
   const WHITE = '#fffdfa', PINK = '#f7a6a8', SUIT = '#46464d', LAPEL = '#55555e', NAVY = '#2f2f35', RED = '#ea4a36', TONGUE = '#f9a7a0', TIE = '#2b7cd0';
   const mixc = (() => { const c = new T3.Color(); return (a, b, k) => c.copy(col(a)).lerp(col(b), k); })();
@@ -104,27 +104,27 @@
   const REACH = 0.62, v3 = (a) => new T3.Vector3(...a), arm = (h, w, y, z, e, L = REACH) => ({ f: SHAPE[h], w: v3(w), y: v3(y), z: v3(z), e: v3(e), L });
   const hang = arm('relax', [0.57, 0.71, 0.14], [0.22, -0.95, 0.22], [-0.72, -0.1, -0.68], [0.32, 0.05, -1], 0.46);
   const both = (a, o = {}) => ({ L: a, R: a, ...o });
-  const praying = arm('flat', [0.12, 0.73, 0.57], [-0.07, 0.95, 0.3], [-0.93, 0.0, -0.37], [0.55, -0.95, -0.15], 0.76);
-  const clasped = arm('tuck', [0.262, 0.69, 0.57], [-0.76, 0.56, 0.32], [-0.36, 0.04, -0.93], [0.7, -0.85, -0.05], 0.72);
+  const praying = arm('flat', [0.135, 0.7, 0.58], [-0.13, 0.95, 0.28], [-0.93, -0.03, -0.37], [0.55, -0.95, -0.15], 0.76);
+  const clasped = arm('clasp', [0.318, 0.66, 0.565], [-0.66, 0.7, 0.28], [-0.5, -0.18, -0.85], [0.75, -0.8, -0.1], 0.72);
   const typing = arm('type', [0.265, 0.74, 0.6], [-0.03, -0.16, 0.98], [0, -0.98, -0.16], [0.85, -0.45, -0.4]);
   const punch = arm('fist', [0.8, 1.36, 0.3], [0.22, 0.95, 0.16], [-0.34, 0.02, 0.94], [0.9, -0.35, -0.25]);
   const POSE = {
     stand: both(hang),
-    run: both(arm('fist', [0.5, 0.76, 0.2], [-0.12, 0.42, 0.9], [-0.95, 0.05, -0.15], [0.35, -0.35, -0.9]), { swing: 1, body: [0.16, 0, 0], head: [-0.08, 0, 0] }),
+    run: both(arm('fist', [0.57, 0.76, 0.21], [-0.12, 0.42, 0.9], [-0.95, 0.05, -0.15], [0.35, -0.35, -0.9]), { swing: 1, body: [0.16, 0, 0], head: [-0.08, 0, 0] }),
     pray: both(praying, { head: [0.05, 0, 0] }),
     bow: both(praying, { body: [0.42, 0, 0], head: [0.16, 0, 0] }),
     heart: both(arm('hold', [0.6, 0.72, 0.52], [-0.2, 0.42, 0.88], [-0.9, 0.05, -0.42], [0.8, -0.6, -0.2]), { body: [-0.05, 0, 0] }),
     chin: { L: arm('tuck', [0.27, 0.79, 0.52], [-0.58, 0.76, 0.3], [-0.3, -0.12, -0.94], [0.9, -0.5, 0.05]), R: hang, head: [0.03, 0.1, 0.1] },
     thumbs: { L: hang, R: arm('thumb', [0.68, 0.9, 0.46], [0.5, 0.2, 0.84], [-0.62, -0.05, 0.78], [0.35, -0.85, -0.4]), body: [-0.04, 0, 0], head: [-0.05, 0, 0.1] },
-    point: { L: arm('point', [0.7, 0.92, 0.42], [0.1, 0.98, 0.16], [-0.3, 0, 0.95], [0.6, -0.75, -0.3]), R: hang, head: [-0.06, 0, -0.07] },
+    point: { L: arm('point', [0.7, 0.92, 0.42], [0.1, 0.98, 0.16], [0.25, 0, 0.97], [0.6, -0.75, -0.3]), R: hang, head: [-0.06, 0, -0.07] },
     clasp: both(clasped, { head: [0.1, 0, 0] }),
     claspBow: both(clasped, { body: [0.36, 0, 0], head: [0.2, 0, 0] }),
     type: both(typing, { body: [0.06, 0, 0], head: [0.04, 0, 0] }),
-    magnify: { L: arm('grip', [0.52, 0.72, 0.6], [-0.1, -0.16, 0.98], [-0.95, 0.1, -0.1], [0.6, -0.7, -0.4]), R: hang, body: [0.08, 0, 0], head: [0.0, -0.08, -0.06] },
-    ok: { L: arm('ok', [0.72, 0.96, 0.42], [0.16, 0.97, 0.16], [-0.2, 0, 0.97], [0.6, -0.75, -0.3]), R: hang, head: [-0.04, 0, -0.1] },
+    magnify: { L: arm('grip', [0.54, 0.98, 0.64], [-0.1, -0.07, 0.99], [-0.98, -0.12, -0.1], [0.75, -0.7, -0.3], 0.68), R: hang, body: [0.08, 0, 0], head: [0.0, -0.08, -0.06] },
+    ok: { L: arm('ok', [0.8, 0.98, 0.42], [0.2, 0.96, 0.14], [0.2, 0, 0.98], [0.6, -0.85, -0.25]), R: hang, head: [-0.04, 0, -0.1] },
     fist: { L: punch, R: arm('fist', [0.46, 0.72, 0.36], [-0.3, 0.6, 0.74], [-0.86, 0, -0.35], [0.7, -0.5, -0.5]), body: [-0.06, 0, 0], head: [-0.12, 0, 0.05] },
     cheer: both(punch, { body: [-0.04, 0, 0], head: [-0.1, 0, 0] }),
-    wave: { L: hang, R: arm('open', [0.76, 1.12, 0.42], [0.28, 0.95, 0.14], [-0.16, -0.05, 0.98], [0.75, -0.65, -0.2]), head: [-0.03, 0, 0.09] },
+    wave: { L: hang, R: arm('open', [0.91, 1.3, 0.46], [0.2, 0.96, 0.12], [-0.14, -0.08, 0.98], [0.5, -1, -0.1], 0.8), body: [-0.02, 0, 0.02], head: [-0.03, 0, 0.09] },
     hold: both(arm('hold', [0.47, 0.78, 0.5], [-0.12, 0.34, 0.93], [-0.96, 0.05, -0.2], [0.75, -0.6, -0.3])),
     offer: both(arm('hold', [0.47, 0.82, 0.6], [-0.12, 0.34, 0.93], [-0.96, 0.05, -0.2], [0.7, -0.65, -0.3]), { body: [0.1, 0, 0] }),
     toss: both(arm('palm', [0.44, 0.98, 0.6], [0.05, 0.66, 0.75], [-0.4, 0.62, -0.66], [0.7, -0.7, -0.2]), { body: [-0.03, 0, 0], head: [-0.08, 0, 0] }),
@@ -133,7 +133,7 @@
     press: { L: typing, R: arm('point', [0.62, 1.1, 0.5], [0.04, 0.96, 0.28], [-0.25, -0.2, 0.94], [0.7, -0.7, -0.1]), body: [-0.06, 0, 0], head: [-0.06, 0, 0.08] },
     gasp: both(arm('spread', [0.62, 0.92, 0.46], [0.12, 0.97, 0.2], [-0.28, 0, 0.96], [0.75, -0.65, -0.1]), { body: [-0.1, 0, 0], head: [-0.08, 0, 0] }),
   };
-  const Z3 = [0, 0, 0], PIVOT = 0.42, mt = new T3.Matrix4(), qa = new T3.Quaternion(), qb = new T3.Quaternion(), t0 = new T3.Vector3(), t1 = new T3.Vector3(), t2 = new T3.Vector3(), t3 = new T3.Vector3(), E1 = new T3.Vector3(), Fw = new T3.Vector3(), Hg = new T3.Vector3();
+  const Z3 = [0, 0, 0], PIVOT = 0.42, mt = new T3.Matrix4(), qa = new T3.Quaternion(), qb = new T3.Quaternion(), t0 = new T3.Vector3(), t1 = new T3.Vector3(), t2 = new T3.Vector3(), t3 = new T3.Vector3(), t4 = new T3.Vector3(), E1 = new T3.Vector3(), Fw = new T3.Vector3(), Hg = new T3.Vector3();
   /* the shoulder lifts and follows a little when the arm goes up or forward */
   const shoulder = (w, o) => { const k = smooth(seg(w.y, 0.95, 1.35)); return o.set(0.31 + 0.04 * k, 1.0 + 0.06 * k, 0.02 + 0.05 * smooth(seg(w.z, 0.2, 0.6))); };
   const frameOf = (y, x, q) => q.setFromRotationMatrix(mt.makeBasis(x, y, t3.crossVectors(x, y)));
@@ -175,7 +175,7 @@
       this.arms = [-1, 1].map((s) => {
         const tubeM = limb(suit ? SUIT : WHITE), h = group(), flip = group(), hand = new Hand(); flip.scale.x = s; flip.add(hand.mesh); h.add(flip); h.scale.setScalar(HS); this.hip.add(tubeM, h); let cuff = null;
         if (suit) { cuff = toy(once('cuff', () => { const k = kit(); k.add(G.cyl(0.13, 0.134, 0.1, 0.03, 24), '#ffffff', [0, -0.045, 0]); k.add(G.cyl(0.15, 0.156, 0.1, 0.035, 24), SUIT, [0, -0.125, 0]); return k.geo(); })); this.hip.add(cuff); }
-        return { s, tube: tubeM, h, hand, cuff, w: new T3.Vector3(), e: new T3.Vector3(), q: new T3.Quaternion(), f: new Float32Array(28), g: new Float32Array(28), lag: new T3.Vector3(), sw: 0, wrist: new T3.Vector3(), elbow: new T3.Vector3() };
+        return { s, tube: tubeM, h, hand, cuff, w: new T3.Vector3(), e: new T3.Vector3(), q: new T3.Quaternion(), f: new Float32Array(NV), g: new Float32Array(NV), lag: new T3.Vector3(), sw: 0, wrist: new T3.Vector3(), elbow: new T3.Vector3() };
       });
       this.root.traverse((o) => { if (o.isMesh && !o.userData.ink && o.material === S.plain) o.receiveShadow = true; });
     }
@@ -194,7 +194,7 @@
           const a = this.arms[n], p = P[key]; t0.subVectors(p.w, a.w); const far = min(1, t0.length() * 1.4);
           a.w.lerp(p.w, k); a.w.z += arc * 0.13 * far; a.w.x += arc * 0.05 * far; a.lag.addScaledVector(t0.normalize(), arc * far * 0.42); a.e.lerp(p.e, k); a.q.slerp(p.q, clamp(k, 0, 1.06)); a.sw = lerp(a.sw, P.swing || 0, clamp(k)); a.L = lerp(a.L, p.L, clamp(k));
           /* fingers close one after another, little finger first, thumb last */
-          for (let c = 0; c < 4; c++) { const z = kf(0.06 + (3 - c) * 0.07); for (let q = c * 5; q < c * 5 + 5; q++) a.f[q] = lerp(a.f[q], p.f[q], z); } const z = kf(0.36); for (let q = 20; q < 28; q++) a.f[q] = lerp(a.f[q], p.f[q], z);
+          for (let c = 0; c < NF; c++) { const z = kf(0.06 + (NF - 1 - c) * 0.1); for (let q = c * 5; q < c * 5 + 5; q++) a.f[q] = lerp(a.f[q], p.f[q], z); } const z = kf(0.36); for (let q = TB; q < NV; q++) a.f[q] = lerp(a.f[q], p.f[q], z);
         });
       }
     }
@@ -205,7 +205,7 @@
       push.x -= (gx / l) * d * s; push.y -= (gy / l) * d; push.z -= (gz / l) * d;
     }
     /* final assembly. o: {x,y,z,yaw,phase,run,squash,lean,look:[x,y],tilt,eyes,mouth,brow,browY,blink,air,clock,L,R}
-       L and R add to that arm: {d:[out,up,front], wag, flex, tap:[4 fingers]} */
+       gaze:[x,y] moves the eyes only. L and R add to that arm: {d:[out,up,front], fan (forearm swings about the elbow), wag, flex, tap:[3 fingers], trail (fingers lean), ripple} */
     apply(o) {
       const v = this.v, R = o.run || 0, ph = o.phase || 0, ck = o.clock || 0;
       this.root.position.set(o.x, o.y || 0, o.z); this.root.rotation.y = o.yaw || 0;
@@ -224,16 +224,18 @@
       /* arms */
       this.arms.forEach((a, i) => {
         const s = a.s, x = o[i ? 'R' : 'L'] || {}, sw = a.sw * R * sin(ph + (i ? 2 : 2 + PI)), W = a.wrist.copy(a.w); if (x.d) W.add(t0.set(...x.d));
-        if (a.sw) { W.x += a.sw * (sw > 0 ? -0.07 * sw : -0.03 * sw); W.y += sw > 0 ? 0.13 * sw : -0.05 * sw; W.z += 0.27 * sw - 0.03 * a.sw * R; }
-        a.g.set(a.f); for (let c = 0; c < 4; c++) { const idle = (0.03 + 0.025 * sin(c * 1.7)) * sin(ck * 1.25 + c * 0.55 + i * 2), t = x.tap ? x.tap[c] : 0; a.g[c * 5] += idle + t * 0.5; a.g[c * 5 + 1] += idle * 1.3 - t * 0.15; }
+        if (a.sw) { W.x -= a.sw * (0.05 + 0.02 * sw) * sw; W.y += (0.04 + 0.09 * sw) * sw; W.z += 0.27 * sw - 0.03 * a.sw * R; }
+        a.g.set(a.f); for (let c = 0; c < NF; c++) { const idle = (0.03 + 0.025 * sin(c * 1.7)) * sin(ck * 1.25 + c * 0.55 + i * 2), t = x.tap ? x.tap[c] : 0; a.g[c * 5] += idle + t * 0.5; a.g[c * 5 + 1] += idle * 1.3 - t * 0.15; if (x.trail !== undefined) { a.g[c * 5 + 3] += x.trail; a.g[c * 5] += 0.16 * x.ripple * (1 + sin(x.beat - 0.8 - c * 0.7)); a.g[c * 5 + 1] += 0.2 * x.ripple * (1 + sin(x.beat - 1.3 - c * 0.7)); } }
         a.hand.set(a.g);
+        /* waving: the elbow stays, the forearm swings around it like a wiper */
+        const pole = t4.copy(a.e); if (x.fan) { reach(shoulder(W, t0), W, a.e, a.L, E1, Fw, Hg); pole.subVectors(E1, t0); const dx = W.x - E1.x, dy = W.y - E1.y, c = cos(x.fan), s2 = sin(x.fan); W.x = E1.x + dx * c + dy * s2; W.y = E1.y + dy * c - dx * s2; }
         for (let n = 0; n < 3; n++) {
-          reach(shoulder(W, t0), W, a.e, a.L, E1, Fw, Hg); frameOf(Fw, Hg, qa); qb.copy(qa).multiply(a.q);
+          reach(shoulder(W, t0), W, pole, a.L, E1, Fw, Hg); frameOf(Fw, Hg, qa); qb.copy(qa).multiply(a.q);
           if (x.wag) qb.multiply(qa.setFromAxisAngle(t1.set(0, 0, 1), x.wag)); if (x.flex) qb.multiply(qa.setFromAxisAngle(t1.set(1, 0, 0), x.flex));
           if (a.lag.lengthSq() > 1e-5) { t1.set(0, 1, 0).applyQuaternion(qb); t1.cross(a.lag).negate(); const w = t1.length(); if (w > 1e-4) qb.premultiply(qa.setFromAxisAngle(t1.multiplyScalar(1 / w), w)); }
           if (n === 2) break; const push = Fw.set(0, 0, 0); let hit = 0;
-          for (let k = 0; k < 11; k++) { const T = a.hand.tips; if (k === 0) t1.set(0, 0.02, 0); else if (k === 1) t1.set(0, 0.12, 0); else t1.copy(T[k - 2]); t1.multiplyScalar(HS).applyQuaternion(qb).add(W); t3.set(0, 0, 0); this.clear(t1, k === 0 ? 0.1 : k === 1 ? 0.085 : 0.045, s, t3); if (t3.lengthSq() > hit) { hit = t3.lengthSq(); push.copy(t3); } }
-          if (!hit) { reach(shoulder(W, t0), W, a.e, a.L, E1, Fw, Hg); break; } W.add(push);
+          for (let k = 0; k < NF * 2 + 3; k++) { const T = a.hand.tips; if (k === 0) t1.set(0, 0.02, 0); else if (k === 1) t1.set(0, 0.12, 0); else t1.copy(T[k - 2]); t1.multiplyScalar(HS).applyQuaternion(qb).add(W); t3.set(0, 0, 0); this.clear(t1, k === 0 ? 0.1 : k === 1 ? 0.09 : 0.06, s, t3); if (t3.lengthSq() > hit) { hit = t3.lengthSq(); push.copy(t3); } }
+          if (!hit) { reach(shoulder(W, t0), W, pole, a.L, E1, Fw, Hg); break; } W.add(push);
         }
         const mir = (p) => { p.x *= s; return p; }; a.elbow.copy(E1); mir(t0); mir(E1); mir(W); mir(Fw); Hg.y *= s; Hg.z *= s; Hg.multiplyScalar(s);
         a.h.position.copy(W); a.h.quaternion.set(qb.x, qb.y * s, qb.z * s, qb.w);
@@ -241,10 +243,10 @@
         else tube(a.tube, t0, E1, W, Hg, 0.165, 0.138, 0.1 * HS * 0.985, 1);
       });
       /* face */
-      const eyes = o.eyes || 'open', bl = clamp(o.blink || 0);
+      const eyes = o.eyes || 'open', bl = clamp(o.blink || 0), gz = o.gaze || Z3;
       [-1, 1].forEach((s) => {
         const e = this.eyes[s]; for (const k in this.f.eye[s]) e[k].visible = k === eyes;
-        e.open.scale.y = max(0.12, 1 - bl); e.open.position.x = clamp(l[0], -0.4, 0.4) * 0.03;
+        e.open.scale.y = max(0.12, 1 - bl); e.open.position.set(clamp(l[0], -0.4, 0.4) * 0.03 + gz[0] * 0.024, gz[1] * 0.018, -0.004 * abs(gz[0]));
         e.brow.rotation.z = s * (o.brow || 0); e.brow.position.y = 0.128 + (o.browY || 0);
       });
       const m = o.mouth === undefined ? 0 : clamp(o.mouth); this.mouth.visible = m > 0.05;

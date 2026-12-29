@@ -48,9 +48,11 @@
     const g = group(), k = kit(); k.add(G.tor(0.34, 0.052), '#3a3a42', [0, 0.72, 0]); k.add(G.tor(0.335, 0.02), '#6a6a76', [0, 0.72, 0.045]);
     k.add(G.cyl(0.045, 0.045, 0.2, 0.02), '#8c8f9b', [0, 0.2, 0]); k.add(G.cyl(0.07, 0.06, 0.42, 0.05), '#3a3a42', [0, -0.2, 0]); g.add(k.mesh());
     const L = kit(); L.add(G.cyl(0.32, 0.32, 0.02, 0.008), '#e4f4ff', [0, 0.72, -0.01], [PI / 2, 0, 0]);
-    L.add(G.ball(), '#1b1518', [0.05, 0.71, 0.018], [0, 0, 0], [0.115, 0.15, 0.018]); L.add(G.ball(), '#ffffff', [0.015, 0.77, 0.036], [0, 0, 0], [0.044, 0.048, 0.008]); L.add(G.ball(), '#ffffff', [0.09, 0.66, 0.035], [0, 0, 0], [0.02, 0.022, 0.006]);
     L.add(stroke([[-0.25, 0.7, 0.022], [-0.22, 0.83, 0.022], [-0.12, 0.93, 0.022]], 0.017, '#8cc8f5')); L.add(stroke([[-0.17, 0.64, 0.022], [-0.155, 0.71, 0.022]], 0.013, '#8cc8f5'));
-    g.add(new T3.Mesh(L.geo(), S.plain)); return g;
+    /* the enlarged eye is its own part, so it can look around and blink */
+    const E = kit(), H = kit(), eye = group(), shine = group(); E.add(G.ball(), '#1b1518', [0, 0, 0], [0, 0, 0], [0.13, 0.168, 0.018]); H.add(G.ball(), '#ffffff', [-0.04, 0.064, 0.019], [0, 0, 0], [0.049, 0.053, 0.008]); H.add(G.ball(), '#ffffff', [0.044, -0.058, 0.018], [0, 0, 0], [0.022, 0.024, 0.006]);
+    shine.add(new T3.Mesh(H.geo(), S.plain)); eye.add(new T3.Mesh(E.geo(), S.plain), shine); eye.position.set(0, 0.72, 0.018); g.userData = { eye, shine };
+    g.add(new T3.Mesh(L.geo(), S.plain), eye); return g;
   };
   P.pompom = () => toy(once('pom', () => {
     const k = kit(); k.add(G.ball(), '#ffb92e', [0, 0, 0], [0, 0, 0], 0.27); const n = 110, q = new T3.Quaternion(), e = new T3.Euler(), u = new T3.Vector3(0, 1, 0), v = new T3.Vector3(), pet = new T3.SphereGeometry(1, 5, 4);

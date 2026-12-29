@@ -38,7 +38,7 @@
   /* ---------- scroll <-> time ---------- */
   const room = () => Math.max(1, root.scrollHeight - innerHeight);
   const toT = () => clamp(scrollY / room()) * END, goT = (t) => scrollTo(0, (t / END) * room());
-  let T = 0, clock = 0, playing = false, playT = 0, wipe = null;
+  let T = 0, clock = 0, life = 0, playing = false, playT = 0, wipe = null;
   const setPlay = (v) => { playing = v; playT = toT(); root.classList.toggle('playing', v); $('#play').setAttribute('aria-pressed', v); $('#play').setAttribute('aria-label', v ? '一時停止' : '自動再生'); };
   const jump = (t, play = false) => { if (still) { goT(t); return; } if (!wipe) wipe = { a: 0, t, play, done: false }; };
   $('#play').onclick = () => { allowMotion(); if (!playing && toT() > END - 0.5) return jump(0, true); setPlay(!playing); };
@@ -103,11 +103,13 @@
 
   /* ---------- loop ---------- */
   const HOLD = [[0, 0], ...SC.map((s) => [s.at - 1, (s.mt || s.ct)[1] - 0.4]), [98, END]];
-  function draw() { const a = S.film.frame(W, T, clock, cam, size); R.render(scene, cam); overlay(a); }
+  function draw() { const a = S.film.frame(W, T, clock, cam, size, life); R.render(scene, cam); overlay(a); }
   let last = 0, slow = 0, count = 0, eased = false;
   function tick(ms) {
     requestAnimationFrame(tick); const raw = (ms - last) / 1000, dt = Math.min(0.05, raw); last = ms;
-    if (still) { const t = toT(); let h = 0; HOLD.forEach(([a, b]) => { if (t >= a) h = b; }); if (h !== T || !count++) { T = h; draw(); } return; }
+    life += dt;
+    /* less motion: chapters stand still and the scenery rests, only the bears keep waving, blinking and looking */
+    if (still) { const t = toT(); T = 0; HOLD.forEach(([a, b]) => { if (t >= a) T = b; }); draw(); return; }
     clock += dt;
     if (playing && !wipe) { playT += dt; if (playT >= END) { playT = END; goT(END); setPlay(false); } else goT(playT); }
     runWipe(dt); if (!wipe || wipe.done) { const g = toT(); T += (g - T) * (1 - Math.exp(-dt * 6.5)); if (Math.abs(g - T) < 0.0005) T = g; }
@@ -135,5 +137,5 @@
   })();
   /* for checking single frames: open ?hold and call Story.seek(seconds) */
   S.debug = { R, scene, cam };
-  S.seek = (t, c = t) => { T = t; clock = c; draw(); return R.info.render; };
+  S.seek = (t, c = t) => { T = t; clock = life = c; draw(); return R.info.render; };
 })();
