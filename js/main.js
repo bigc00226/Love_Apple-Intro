@@ -125,7 +125,7 @@
     const bar = $('#load b'), rest = () => new Promise((r) => setTimeout(r)), P = S.P;
     try {
       const f = '嬉しいご相談お見積り契約書目的機能イメージ¥'; await Promise.race([Promise.all([document.fonts.load('900 40px "Zen Maru Gothic"', f), document.fonts.load('700 40px "Zen Maru Gothic"', f)]).catch(() => 0), new Promise((r) => setTimeout(r, 2500))]);
-      const jobs = [...S.warm, P.heartGeo, P.starGeo, P.cloudGeo, P.question, P.arrow, P.bulb, P.check, P.pompom, P.rocket];
+      await P.loadArt(); const jobs = [...S.warm, P.heartGeo, P.starGeo, P.cloudGeo, P.question, P.arrow, P.bulb, P.check, P.pompom, P.rocket];
       for (let i = 0; i < jobs.length; i++) { jobs[i](); bar.style.transform = `scaleX(${((i + 1) / (jobs.length + 3)).toFixed(3)})`; await rest(); }
       W = S.film.build(scene); W.key.castShadow = !lite; const sh = W.key.shadow; sh.mapSize.set(2048, 2048); Object.assign(sh.camera, { left: -8.5, right: 8.5, top: 8, bottom: -7, near: 1, far: 30 }); sh.normalBias = 0.035; sh.bias = -0.0004;
       await rest(); resize(); T = toT(); S.film.frame(W, T, clock, cam, size); R.compile(scene, cam); scene.traverse((o) => { if (o.material && o.material.map) R.initTexture(o.material.map); });
