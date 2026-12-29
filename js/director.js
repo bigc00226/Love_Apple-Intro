@@ -53,17 +53,17 @@
       const x0 = from === null ? last : from; if (T < a) { break; }
       const u = seg(T, a, b), e = smooth(u) * 0.75 + u * 0.25; x = lerp(x0, to, e); last = to; dir = Math.sign(to - x0) || 1;
       if (b - a < 0.2) { run = 0; continue; }
-      phase = abs(x - x0) * 2.75; run = smooth(seg(T, a, a + 0.2)) * (1 - smooth(seg(T, b - 0.25, b)));
+      phase = abs(x - x0) * S.STRIDE; run = smooth(seg(T, a, a + 0.2)) * (1 - smooth(seg(T, b - 0.25, b)));
     }
-    return { x, run, phase, yaw: lerp(face, dir * 1.28, run) };
+    return { x, run, phase, dir, yaw: lerp(face, dir * 1.28, run) };
   }
   const floorY = (x) => { const i = Math.round(x / GAP), d = abs(x - X(i)); return 0.14 * (1 - smooth(seg(d, 3.45, 3.75))); };
 
   /* ---------- acting ---------- */
-  const q = (s) => s.trim().split(/\s*;\s*/).filter(Boolean).map((r) => { const [t, p, d] = r.split(' '); return { t: +t, p, d: d ? +d : 0.5 }; });
-  const POSE_C = q(`0 offer; 5.3 stand; 5.75 pray; 12.2 run .3; 14.45 stand; 14.8 chin; 21.2 run .3; 23.05 stand; 23.4 pray; 29.65 run .3; 31.5 stand; 31.9 pray; 36.6 bow .6; 37.6 pray; 38.3 wave; 46 run .1;
+  const q = (s) => s.trim().split(/\s*;\s*/).filter(Boolean).map((r) => { const [t, p, d] = r.split(' '); return { t: +t, p, d: d ? +d : 0.6 }; });
+  const POSE_C = q(`0 offer; 5.25 toss .4; 5.95 pray; 12.2 run .3; 14.45 stand; 14.8 chin; 21.2 run .3; 23.05 stand; 23.4 pray; 29.65 run .3; 31.5 stand; 31.9 pray; 36.6 bow .6; 37.6 pray; 38.3 wave; 46 run .1;
     51.45 stand .2; 51.7 magnify; 57.6 run .4; 59.95 stand; 60.25 chin; 66.2 run .3; 68.4 stand; 68.75 pray; 74.7 run .3; 76.9 stand; 77.35 fist; 80.5 cheer; 84 thumbs .4; 92.6 cheer .4; 93.6 thumbs; 96.9 run .2; 98.2 pray`);
-  const POSE_M = q(`0 wave; 5.2 stand; 6.5 hold; 7.7 gasp .35; 8.15 heart; 12.05 run .3; 14.25 stand; 17.85 thumbs; 21.0 run .3; 22.9 stand; 24.4 showL; 26.05 point; 29.45 run .3; 31.4 stand; 34.35 gasp .25; 35.0 clasp .6; 36.5 claspBow .6; 37.6 clasp; 38.25 run .3;
+  const POSE_M = q(`0 wave; 5.2 stand; 6.2 hold .5; 7.7 gasp .35; 8.15 heart; 12.05 run .3; 14.25 stand; 17.85 thumbs; 21.0 run .3; 22.9 stand; 24.4 showL; 26.05 point; 29.45 run .3; 31.4 stand; 34.3 gasp .4; 35.0 clasp .6; 36.5 claspBow .6; 37.6 clasp; 38.25 run .3;
     40.55 type .4; 47.5 cheer .5; 48.65 run .3; 51.0 stand; 52.0 show; 53.9 clasp; 57.7 run .3; 59.8 stand; 62.75 ok; 66.1 run .3; 68.3 stand; 71.4 clasp; 72.6 claspBow .6; 73.8 clasp; 74.6 run .3; 76.85 type .4; 79.6 press .4; 80.25 type .3; 81.6 cheer .5; 84 cheer; 96.3 stand; 96.7 run .2; 98.0 gasp .3; 98.35 heart`);
   /* [t, eyes, mouth 0..1, brow angle, brow height] */
   const FACE_C = [[0, 'open', 0.45, 0, 0], [5.9, 'open', 0.6, 0, 0], [8.2, 'smile', 0.8, 0, 0.02], [12.2, 'open', 0.6, 0, 0], [14.8, 'open', 0.35, -0.25, 0.02], [18.6, 'open', 0.7, 0, 0.02], [23.3, 'open', 0.5, 0, 0], [26.4, 'smile', 0.8, 0, 0.02], [29.6, 'open', 0.6, 0, 0], [35.2, 'smile', 0.85, 0, 0.02], [37.6, 'open', 0.7, 0, 0], [51.5, 'open', 0.7, 0.1, 0], [57.6, 'open', 0.5, 0, 0], [60.2, 'open', 0.3, -0.25, 0.02], [63.6, 'smile', 0.75, 0, 0.02], [66.2, 'open', 0.5, 0, 0], [68.9, 'smile', 0.85, 0, 0.03], [71.8, 'open', 0.8, 0, 0], [77.2, 'open', 1, 0.2, 0.01], [80.9, 'smile', 1, 0, 0.03], [89.4, 'open', 0.95, 0, 0.02], [92.4, 'smile', 1, 0, 0.03], [97, 'open', 0.7, 0, 0], [98.6, 'smile', 0.8, 0, 0.02]];
@@ -76,7 +76,7 @@
   function hop(list, T) {
     let y = 0, s = 1;
     for (const [t, h, d = 0.5] of list) { if (!h || T < t - 0.18 || T > t + d + 0.45) continue;
-      if (T < t) s -= 0.13 * sin(PI * seg(T, t - 0.18, t)) ; else if (T < t + d) { const u = (T - t) / d; y = h * 4 * u * (1 - u); s += 0.1 * sin(PI * u); } else { const u = seg(T, t + d, t + d + 0.45); s -= 0.14 * sin(u * PI * 2.2) * (1 - u); } }
+      if (T < t) s -= 0.085 * sin(PI * seg(T, t - 0.18, t)) ; else if (T < t + d) { const u = (T - t) / d; y = h * 4 * u * (1 - u); s += 0.07 * sin(PI * u); } else { const u = seg(T, t + d, t + d + 0.45); s -= 0.09 * sin(u * PI * 2.2) * (1 - u); } }
     return [y, s];
   }
   const cue = (list, T) => { let i = 0; while (i < list.length - 1 && T >= list[i + 1][0]) i++; return [list[i], list[max(0, i - 1)], seg(T, list[i][0], list[i][0] + 0.16)]; };
@@ -85,7 +85,7 @@
     const [f, g, u] = cue(o.face, T), b = (clock + o.seed) % (3.4 + o.seed), bl = b < 0.14 ? sin((b / 0.14) * PI) : 0, change = f[1] !== g[1] ? 1 - abs(u * 2 - 1) : 0;
     bear.pose(o.poses, T); const [hy, sq] = hop(o.hops, T), lk = o.look(T), br = sin(clock * 2.1 + o.seed) * 0.006;
     let mouth = lerp(g[2], f[2], u); if (talk(T, o.key)) mouth = 0.3 + 0.7 * abs(sin(T * 10));
-    bear.apply({ x: o.x, y: (bear.floor = o.y) + hy, z: o.z, yaw: o.yaw, run: o.run, phase: o.phase, squash: sq + br * (1 - o.run), look: [lk[0] * (1 - o.run), lk[1]], tilt: sin(clock * 0.9 + o.seed) * 0.018, eyes: u < 0.5 && f[1] !== g[1] ? g[1] : f[1], blink: max(bl, change), mouth, brow: f[3], browY: f[4], L: o.L, R: o.R });
+    bear.apply({ x: o.x, y: (bear.floor = o.y) + hy, z: o.z, yaw: o.yaw, run: o.run, phase: o.phase, head: o.head || [o.dir, 0], squash: sq + br * (1 - o.run), look: [lk[0] * (1 - o.run), lk[1]], tilt: sin(clock * 0.9 + o.seed) * 0.018, eyes: u < 0.5 && f[1] !== g[1] ? g[1] : f[1], blink: max(bl, change), mouth, brow: f[3], browY: f[4], air: hy, clock, L: o.L, R: o.R });
   }
 
   /* ---------- stage building ---------- */
@@ -136,8 +136,8 @@
     const add = (n, o, p) => { (p || scene).add(o); W[n] = o; o.visible = false; return o; };
     add('env', P.envelope()); add('heart', P.heart(), W.M.hip); add('q', P.question()); add('bulb', P.bulb()); add('service', P.service()); add('contract', P.contract()); add('stamp', P.stamp()); add('quote', P.quote());
     W.cards = ['goal', 'func', 'image'].map((k, i) => add('card' + i, P.card(k)));
-    add('mag', P.magnifier(), W.C.hand(-1)); W.mag.position.set(0, 0.02, 0.05);
-    W.pom = [-1, 1].map((s, i) => add('pom' + i, P.pompom(), W.M.hand(s))); W.pom.forEach((p) => p.position.set(0, 0.16, 0.03));
+    add('mag', P.magnifier(), W.C.hand(-1)); W.mag.position.set(0.02, 0.155, 0.112); W.mag.quaternion.setFromRotationMatrix(new T3.Matrix4().makeBasis(new T3.Vector3(0, 0, 1), new T3.Vector3(1, 0, 0), new T3.Vector3(0, 1, 0))); /* handle runs through the fist, thumb side up, glass facing out */
+    W.pom = [-1, 1].map((s, i) => add('pom' + i, P.pompom(), W.M.hand(s))); W.pom.forEach((p) => p.position.set(0, 0.2, 0.06));
     W.spark = [[-1.02, 0.42, 1], [-1.0, -0.14, 0.9], [1.02, 0.46, 0.95], [1.0, -0.1, 1]].map((p, i) => { const m = add('sp' + i, P.star()); m.userData.p = p; return m; });
     W.burstL = add('burst', P.burst()); W.minis = [0, 1, 2, 3].map((i) => add('mh' + i, P.heart()));
     W.drops = [['#8fcdf6', 0], ['#8fcdf6', 1], ['#f0707c', 0], ['#f0707c', 1]].map(([c, j], i) => add('dr' + i, P.drop(c)));
@@ -201,12 +201,13 @@
     const c = where(runsC(nar), T, side), m = where(runsM(nar), T, -side), yD5 = -0.42, yD9 = -0.5;
     const atDesk5 = T > 38 && T < 49.5, atDesk9 = T > 74 && T < 85; if (atDesk5) m.yaw = lerp(yD5, 1.28, m.run); if (atDesk9) m.yaw = lerp(yD9, 1.28, m.run); if (T > 96.5) { m.yaw = lerp(0.02, -1.2, m.run); c.yaw = lerp(-0.25, 1.28, c.run); }
     if (T > 87 && T < 96.5) { c.yaw = 0.18; m.yaw = -0.18; }
-    const tp = (T > 40.6 && T < 47.4) || (T > 77 && T < 79.5) ? 1 : 0, ty = (s) => [0, tp * max(0, sin(T * 21 + s)) * 0.05, 0];
-    const wvC = fade(T, 38.4, 41, 0.3) * sin(T * 11) * 0.24, zC = -0.6 * smooth(seg(T, 96.7, 97.2)) - 0.35 * sin(PI * seg(T, 96.9, 98.3)), zM = 0.6 * smooth(seg(T, 96.5, 97.1));
-    act(W.C, T, clock, { poses: POSE_C, face: FACE_C, look: LOOK_C, hops: HOP_C, key: 'ct', seed: 0.7, ...c, y: floorY(c.x), z: zC, R: [-wvC * 0.35, 0, 0, 0, -wvC] });
+    const tp = (T > 40.6 && T < 47.4) || (T > 77 && T < 79.5) ? 1 : 0, KEYS = [0, 2, 1, 3, 2, 0, 3, 1], key = (s) => { const b = T * 5.2 + s, n = floor(b), u = b - n, hit = tp * sin(PI * u) ** 2, f = KEYS[((n % 8) + 8) % 8], tap = [0, 0, 0, 0]; tap[f] = hit; tap[(f + 1) % 4] = hit * 0.25; return { d: [(f - 1.5) * 0.014 * hit, 0.02 * (1 - hit) * tp, 0], tap }; };
+    const wvC = fade(T, 38.4, 41, 0.3) * sin(T * 11) * 0.24, zC = -0.6 * smooth(seg(T, 96.7, 97.2)) - 0.35 * sin(PI * seg(T, 96.9, 98.3)), zMt = (t) => 0.6 * smooth(seg(t, 96.5, 97.15)), zM = zMt(T), zCt = (t) => -0.6 * smooth(seg(t, 96.7, 97.2)) - 0.35 * sin(PI * seg(t, 96.9, 98.3)); const way = (runs, zt) => { const e = 0.008, a = where(runs, T - e, 0).x, b = where(runs, T + e, 0).x, dz = zt(T + e) - zt(T - e), l = Math.hypot(b - a, dz); return l > 1e-5 ? [(b - a) / l, dz / l] : null; };
+    if (T > 96.4) { c.head = way(runsC(nar), zCt); m.head = way(runsM(nar), zMt); }
+    act(W.C, T, clock, { poses: POSE_C, face: FACE_C, look: LOOK_C, hops: HOP_C, key: 'ct', seed: 0.7, ...c, y: floorY(c.x), z: zC, R: { d: [wvC * 0.42, 0, 0], wag: -wvC * 0.55 } });
     const wv = T < 5.4 ? sin(clock * 7) * 0.22 * (1 - seg(T, 4.8, 5.3)) : 0;
-    const chr = fade(T, 89, 96.4, 0.3), cR = [0, sin(T * 9) * 0.16 * chr, 0], cL = [0, -sin(T * 9) * 0.16 * chr, 0];
-    act(W.M, T, clock, { poses: POSE_M, face: FACE_M, look: LOOK_M, hops: HOP_M, key: 'mt', seed: 1.9, ...m, y: floorY(m.x), z: zM, L: tp ? ty(0) : cL, R: tp ? ty(PI) : [cR[0] - wv * 0.35, cR[1], 0, 0, -wv] });
+    const chr = fade(T, 89, 96.4, 0.3), cR = { d: [0, sin(T * 9) * 0.12 * chr, 0] }, cL = { d: [0, -sin(T * 9) * 0.12 * chr, 0] };
+    act(W.M, T, clock, { poses: POSE_M, face: FACE_M, look: LOOK_M, hops: HOP_M, key: 'mt', seed: 1.9, ...m, y: floorY(m.x), z: zM, L: tp ? key(0) : cL, R: tp ? key(0.5) : wv ? { d: [wv * 0.42, 0, 0], wag: -wv * 0.55 } : cR });
     const tight = lerp(1, 0.9, nar), cy0 = floorY(c.x), my0 = floorY(m.x), camYaw = az;
     /* a spot beside a bear's head, in camera-facing space */
     const by = (b, dx, dy, dz = 0.15) => [b.root.position.x + cos(camYaw) * dx * tight + sin(camYaw) * dz, b.root.position.y + 1.68 + dy, b.root.position.z - sin(camYaw) * dx * tight + cos(camYaw) * dz];
@@ -220,8 +221,8 @@
     /* floating hearts: 1, 2 and the finale */
     W.minis.forEach((o, j) => { let v = 0, dx = 0.98 + (j % 2) * 0.16, dy = 0.42 - j * 0.33; if (T < 13) v = j < 2 ? pop(T, 8.6 + j * 0.25, 11.8) : 0; else if (T < 22) { v = j === 0 ? pop(T, 18.4, 20.8) : 0; dx = 1.12; dy = 0.12; } else if (T > 98) { v = pop(T, 98.9 + j * 0.18, 999); dx = [-1.02, -1.26, -1.0, 1.0][j]; dy = [0.5, 0.12, -0.24, 0.72][j]; } const p = by(W.M, dx, dy + sin(clock * 1.8 + j * 2) * 0.05); put(o, v, p[0], p[1], p[2], camYaw, (j % 2 ? -0.2 : 0.22) + sin(clock * 1.4 + j) * 0.08, [0.36, 0.27, 0.3, 0.24][j]); });
     /* scene 1: the inquiry letter becomes the heart */
-    { const f = seg(T, 5.35, 6.75), e = ease.io(f), on = T > 0.3 && T < 7.95; v1.set(0, 0, 0); const hx = c.x + sin(c.yaw) * 0.95, hz = cos(c.yaw) * 0.95, tx = m.x + sin(m.yaw) * 0.72, tz = cos(m.yaw) * 0.72;
-      put(W.env, on ? (1 - ease.in(seg(T, 7.75, 7.95))) * (1 + 0.25 * seg(T, 7.4, 7.9)) : 0, lerp(hx, tx, e), lerp(1.22 + cy0 + W.C.hip.position.y, 1.1 + my0, e) + sin(PI * f) * 0.8, lerp(hz, tz, e) + sin(PI * f) * 0.5, lerp(c.yaw, m.yaw, e), sin(PI * 2 * e) * 0.25 + (T > 7.3 ? sin(T * 60) * 0.06 : 0), 0.92, -0.15);
+    { const f = seg(T, 5.45, 6.75), e = lerp(f, smooth(f), 0.7), on = T > 0.3 && T < 7.95; v1.set(0, 0, 0); const hold = (b, o) => { b.root.updateMatrixWorld(); return b.grip(-1, o).add(b.grip(1, v2)).multiplyScalar(0.5); }, ga = on && T < 5.95 ? hold(W.C, v1) : v1.set(c.x + sin(c.yaw) * 0.86, 1.3 + cy0, cos(c.yaw) * 0.86), hx = ga.x, hy = ga.y, hz = ga.z, gb = on && T > 5.35 ? hold(W.M, v3) : v3, tx = gb.x, ty = gb.y, tz = gb.z;
+      put(W.env, on ? (1 - ease.in(seg(T, 7.75, 7.95))) * (1 + 0.25 * seg(T, 7.4, 7.9)) : 0, lerp(hx, tx, e), lerp(hy + 0.06, ty + 0.06, e) + sin(PI * f) * 0.8, lerp(hz, tz, e) + sin(PI * f) * 0.5, lerp(c.yaw, m.yaw, e), sin(PI * 2 * e) * 0.25 + (T > 7.3 ? sin(T * 60) * 0.06 : 0), 0.92, -0.15);
       const hv = T < 50 ? pop(T, 7.85, 11.9, 0.8) : pop(T, 98.25, 9999, 0.8), beat = 1 + 0.03 * max(0, sin(clock * 4.6)); W.heart.visible = hv > 0.01; W.heart.position.set(0, 0.83, 0.68); W.heart.scale.setScalar(max(0.001, hv * beat * 0.92)); }
     /* scene 2 */
     { const p = by(W.C, 0.62, 1.0, 0.1), v = pop(T, 15.15, 18.0); put(W.q, v, lerp(p[0], X(1) - 0.1, 0.75), lerp(2.85, 2.72, nar), 0.1, camYaw + sin(clock * 1.6) * 0.3, sin(clock * 2.2) * 0.1, lerp(0.86, 0.7, nar));
@@ -251,7 +252,7 @@
       const bv = pop(T, 51.7, 57.7); U.bar.visible = bv > 0.01; U.bar.scale.setScalar(max(0.001, bv)); U.fill.scale.x = max(0.03, 0.62 * ease.io(seg(T, 52.2, 54.2)));
       U.checks.forEach((o2, j) => { const v = T > 60 ? pop(T, 69.7 + j * 0.32, 76.2) : 0; put(o2, v, o2.position.x, o2.position.y, 0.28, 0, 0, 0.85); }); }
     /* scene 6: magnifier, nervous drops */
-    { const v = pop(T, 51.8, 57.6, 0.6); W.mag.visible = v > 0.01; W.mag.scale.setScalar(max(0.001, v * 0.86));
+    { const v = pop(T, 51.92, 57.6, 0.5); W.mag.visible = v > 0.01; W.mag.scale.setScalar(max(0.001, v * 0.86));
       W.drops.forEach((o, j) => { const red = j > 1, a = red ? 63.3 : 54.4, b = red ? 65.9 : 57.4, n = j % 2, v2_ = pop(T, a + n * 0.18, b), w2 = (clock * 1.1 + n * 0.5) % 1, p = by(W.M, 0.86 + n * 0.08 + w2 * 0.1, 0.52 - n * 0.3 + w2 * 0.08); put(o, v2_ * (0.75 + 0.25 * sin(PI * w2)), p[0], p[1], p[2], camYaw, n ? -1.45 : -0.95, 0.95); }); }
     /* scene 7: gears turn while it is being adjusted */
     W.gears.forEach((o, j) => { const v = pop(T, 62.9 + j * 0.15, 66.2); put(o, v, j ? 0.32 : -0.42, lerp(2.86, lim(5.2) + 1.15, nar) + (j ? 0.12 : 0), -1.95, 0, (j ? -1.28 : 1) * (T * 1.8 + clock * 0.4), j ? 0.62 : 0.8); });
