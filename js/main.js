@@ -33,7 +33,7 @@
   R.shadowMap.enabled = !lite; R.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(24, 1, 1, 200), size = { w: 0, h: 0, aspect: 1 };
   let dpr = lite ? 0.7 : Math.min(window.devicePixelRatio || 1, 2), W = null;
-  function resize() { size.w = cv.clientWidth || innerWidth; size.h = cv.clientHeight || innerHeight; size.aspect = size.w / size.h; R.setPixelRatio(dpr); R.setSize(size.w, size.h, false); measure(); }
+  function resize() { size.w = cv.clientWidth || innerWidth; size.h = cv.clientHeight || innerHeight; size.aspect = size.w / size.h; size.dpr = dpr; R.setPixelRatio(dpr); R.setSize(size.w, size.h, false); measure(); }
 
   /* ---------- scroll <-> time ---------- */
   const room = () => Math.max(1, root.scrollHeight - innerHeight);
@@ -70,7 +70,7 @@
     /* bubbles */
     const box = [sayC, sayM].map((s) => {
       let i = SC.findIndex((q) => { const w = q[s.key + 't']; return w && T >= w[0] && T <= w[1] + 0.3; }); if (i < 0) { s.el.style.visibility = 'hidden'; return null; }
-      setSay(s, i); const w = SC[i][s.key + 't'], k = pop(T, w[0], w[1], 0.6, 0.25), n = still ? 999 : Math.floor((T - w[0] - 0.12) * 21);
+      setSay(s, i); const w = SC[i][s.key + 't'], k0 = pop(T, w[0], w[1], 0.6, 0.25), k = k0 > 1 ? 1 + (k0 - 1) * 0.3 : k0, n = still ? 999 : Math.floor((T - w[0] - 0.12) * 21);
       if (n !== s.n) { s.sp.forEach((e, j) => e.classList.toggle('y', j < n)); s.n = n; }
       const [x, y] = px(s.key === 'c' ? a.c : a.m); return { s, k, x, y, l: x - s.w * (s.key === 'c' ? 0.6 : 0.4) };
     });
@@ -102,7 +102,7 @@
   }
 
   /* ---------- loop ---------- */
-  const HOLD = [[0, 0], ...SC.map((s) => [s.at - 1, (s.mt || s.ct)[1] - 0.4]), [98, END]];
+  const HOLD = [[0, 0], ...SC.map((s) => [s.at - 1, s.hold || (s.mt || s.ct)[1] - 0.4]), [98, END]];
   function draw() { const a = S.film.frame(W, T, clock, cam, size, life); R.render(scene, cam); overlay(a); }
   let last = 0, slow = 0, count = 0, eased = false;
   function tick(ms) {

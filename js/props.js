@@ -91,7 +91,7 @@
   /* ---------- the service being built: one window that travels through the whole story ---------- */
   P.service = () => {
     const root = group(), k = kit(); k.add(G.box(2.6, 1.8, 0.13, 0.1), '#ffffff'); root.add(k.mesh());
-    const bl = [], add = (geo, c, x, y, z) => { const mat = toon({ vertexColors: false, color: c }), m = toy(geo, { mat, w: 0.75 }), g = group(m); g.position.set(x, y, z); root.add(g); bl.push({ g, m, mat, c: new T3.Color(c), x, y, z, home: new T3.Vector3(x, y, z) }); return g; };
+    const bl = [], add = (geo, c, x, y, z) => { const mat = toon({ vertexColors: false, color: c }), m = toy(geo, { mat, w: 0.75 }), g = group(m); geo.computeBoundingBox(); const s = geo.boundingBox.max, e = 0.015, w = s.x + e, h = s.y + e, r = Math.min(0.05, s.z) + e, o = new T3.Shape().moveTo(r - w, -h).lineTo(w - r, -h).quadraticCurveTo(w, -h, w, r - h).lineTo(w, h - r).quadraticCurveTo(w, h, w - r, h).lineTo(r - w, h).quadraticCurveTo(-w, h, -w, h - r).lineTo(-w, r - h).quadraticCurveTo(-w, -h, r - w, -h), edge = new T3.Mesh(S.paint(new T3.ShapeGeometry(o, 4), INK), S.plain); edge.position.z = 0.072 - z; m.add(edge); g.position.set(x, y, z); root.add(g); bl.push({ g, m, mat, c: new T3.Color(c), x, y, z, home: new T3.Vector3(x, y, z) }); return g; };
     add(G.box(2.4, 0.22, 0.08, 0.05), C.green, 0, 0.73, 0.08);
     const hero = add(G.box(1.24, 0.78, 0.1, 0.06), '#ffc4c9', -0.54, 0.16, 0.09); const ht = P.heart(); ht.scale.setScalar(0.52); ht.position.z = 0.1; hero.add(ht);
     add(G.box(0.92, 0.15, 0.08, 0.06), '#4c4a57', 0.68, 0.45, 0.085); add(G.box(0.92, 0.09, 0.07, 0.04), '#c9ccd8', 0.68, 0.25, 0.08); add(G.box(0.7, 0.09, 0.07, 0.04), '#c9ccd8', 0.57, 0.11, 0.08);
@@ -136,7 +136,7 @@
     for (let i = 0; i < 7; i++) k.add(G.box(0.49, 0.1, 0.8, 0.05), i % 2 ? '#ffffff' : C.pink, [x - 1.44 + i * 0.48, 2.02, z + 1.3], [0.45, 0, 0]);
     k.add(G.box(0.86, 1.5, 0.12, 0.06), '#9ad0f2', [x + 0.9, 0.78, z + 1.0]); k.add(G.ball(), C.sun, [x + 0.6, 0.76, z + 1.09], [0, 0, 0], 0.05);
     k.add(G.box(1.5, 1.0, 0.1, 0.06), '#ffffff', [x - 0.65, 1.12, z + 1.0]); k.add(G.box(1.34, 0.84, 0.12, 0.04), '#bfe6fa', [x - 0.65, 1.12, z + 1.0]); k.add(G.box(0.06, 0.86, 0.14, 0.02), '#ffffff', [x - 0.65, 1.12, z + 1.0]);
-    k.add(G.cyl(0.5, 0.5, 0.12, 0.05), '#ffffff', [x, 3.55, z + 0.86], [PI / 2, 0, 0]); k.add(P.heartGeo(), null, [x, 3.53, z + 1.0], [0, 0, 0], 0.62);
+    k.add(G.cyl(0.5, 0.5, 0.12, 0.05), '#ffffff', [x - 0.86, 3.55, z + 0.86], [PI / 2, 0, 0]); k.add(P.heartGeo(), null, [x - 0.86, 3.53, z + 1.0], [0, 0, 0], 0.62);
   };
   P.mailbox = (k, x, z) => { k.add(G.cyl(0.06, 0.06, 0.85, 0.02), '#ffffff', [x, 0, z]); k.add(G.box(0.5, 0.42, 0.66, 0.18), C.red, [x, 1.0, z]); k.add(G.box(0.34, 0.06, 0.04, 0.02), '#7d2630', [x, 1.05, z + 0.32]); };
   P.parasol = (k, x, z) => { k.add(G.cyl(0.05, 0.05, 3.3, 0.02), '#ffffff', [x, 0, z]); for (let i = 0; i < 10; i++) { const g = once('par', () => new T3.SphereGeometry(1, 8, 12, 0, PI / 5, 0, PI / 2)); k.add(g, i % 2 ? '#ffffff' : '#4bb0dd', [x, 2.75, z], [0, (i * PI) / 5, 0], [1.75, 0.75, 1.75]); } k.add(G.ball(), '#4bb0dd', [x, 3.55, z], [0, 0, 0], 0.1); };

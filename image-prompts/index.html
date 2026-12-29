@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Image prompts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2a2226;--green:#2f7d33;--pink:#f58d9b;--rose:#fff0ef;--line:#e6d9d8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:#fff;color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Yu Gothic",Meiryo,sans-serif}
+header,section{padding:clamp(28px,4vw,52px) max(16px,calc((100vw - 1180px)/2))}
+header{background:var(--rose)}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:0 0 12px;font-weight:900}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.2;margin:0 0 8px;font-weight:900}
+h3{font-size:19px;margin:0 0 4px;font-weight:900}
+p{margin:0 0 12px;max-width:68ch}ol,ul{margin:0;padding-left:1.3em;max-width:68ch}li{margin-bottom:8px}
+a{color:var(--green)}nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-weight:700}
+code{font:600 14px/1.4 Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+section:nth-of-type(even){background:#fbf7f6}
+article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px 28px;padding:26px 0;border-top:1px solid var(--line)}
+article img{width:100%;display:block;border-radius:14px;border:1px solid var(--line);background:#fff}
+article.cut img{max-height:340px;object-fit:contain}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:12px 0 0;font-size:15px}dt{font-weight:700}dd{margin:0}
+pre{margin:10px 0 12px;padding:14px 16px;max-height:300px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 Consolas,monospace;background:#fff;border:1px solid var(--line);border-radius:12px}
+button{min-height:44px;padding:0 22px;border:0;border-radius:99px;background:var(--ink);color:#fff;font:700 16px/1 inherit;font-family:inherit;cursor:pointer}
+button.ok{background:var(--green)}:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}input{width:20px;height:20px;accent-color:var(--green)}
+.fix{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px 28px;margin-top:20px}.fix pre{max-height:none}
+@media(max-width:760px){article{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<h1>Image prompts for the bear story</h1>
+<p>18 pictures to make in ChatGPT, most useful first. The backgrounds matter most: today all ten scenes share the same flat hills.</p>
+<ol>
+<li><b>Make <code>bg-01</code> first and stop there.</b> I test it in the film before you spend time on the rest.</li>
+<li>Right-click the picture beside the prompt, choose “Copy image” and paste it into ChatGPT. The same files are in the folder <code>image-prompts\ref</code>. Then copy the prompt and send it.</li>
+<li>Make all backgrounds in the same chat, so they look like one series.</li>
+<li>Download the original file (no screenshot) into <code>image-prompts\new</code> with the name shown. Then tell me, and I build the pictures into the film.</li>
+</ol>
+<nav><a href="#bg">Backgrounds (10)</a><a href="#web">Website pictures (4)</a><a href="#obj">Shop, trees, plant (4)</a><a href="#fix">If a result is not right</a><a href="#keep">Please do not generate</a></nav>
+</header>
+<section id="bg"><h2>Backgrounds</h2><p>The picture beside each prompt is the layout guide. It shows the height of the ground and the colours of that scene.</p><div data-list="bg"></div></section>
+<section id="web"><h2>Pictures on the website screen</h2><p>In the film the finished website is still a heart and three plain colour blocks. These four pictures make it look like a real shop. Nothing to attach here: the picture only shows where each one goes.</p><div data-list="web"></div></section>
+<section id="obj"><h2>Shop, trees and plant</h2><p>Lowest priority. Attach the picture so that the new object keeps its shape and size.</p><div data-list="obj"></div></section>
+<section id="fix"><h2>If a result is not right</h2><p>Send one of these as the next message in the same chat.</p><div class="fix" data-list="fix"></div></section>
+<section id="keep"><h2>Please do not generate</h2>
+<ul><li><b>The two bears and their hands.</b> They move in 3D. A picture could not wave, point or run, and the four fingers would change from picture to picture.</li>
+<li><b>Estimate, contract, stamp, cards and speech bubbles.</b> They carry Japanese text. Image tools often draw wrong characters, and the film writes them correctly.</li>
+<li><b>Clouds, moon, confetti, rocket.</b> They move, so they stay in the film itself.</li></ul></section>
+<script>{
+const bg=(n,name,where,scenery,sky,hor,ground,accent,extra='')=>({id:'bg-'+n,title:name,img:'ref/bg-'+n+'.jpg',attach:'bg-'+n+'.jpg',size:'wide, 16:9',text:
+`Create one wide landscape picture, aspect ratio 16:9.
+
+The attached picture is my layout guide. Keep its composition: the ground begins at the same height (57% down from the top edge), with the same colours and the same empty ground below. Replace the plain hills with the scenery described here.
+
+PURPOSE
+Background for a cute animated story. A title, speech bubbles and two large white bear characters are placed in front of it later. It must stay calm and still look good when partly covered.
+
+SCENERY: ${where}
+${scenery}
+
+LAYOUT
+- Top 22% of the picture: only smooth, empty sky.
+- All scenery sits in the band between 22% and 57% from the top. Nothing is taller than that.
+- Everything below 57%: flat, empty ground in one plain colour. No path, object, shadow or texture there.
+- Spread the scenery evenly from left to right, without one big main object. The middle third must also work as a picture on its own, because phones show only that part.
+
+STYLE
+Soft 3D toy look for a children's story: rounded, chunky, simple shapes with matte surfaces. Soft light from the upper left. A light haze makes distant things fade into the sky colour. Low contrast, clearly quieter than a character standing in front. Few large shapes instead of many small details. No dark outlines. If this chat already contains a background of this series, use exactly the same style.
+
+COLOURS
+Sky ${sky} at the top, ${hor} near the horizon. Ground ${ground}. Scenery in soft tints of these colours, with small accents in ${accent}.${extra}
+
+DO NOT ADD
+People, animals, characters, text, letters, numbers, logos, signs with writing, speech bubbles, frames, borders, sun, moon, stars, clouds.`});
+const web=(id,title,what,back,where)=>({id,title,img:'ref/website-now.jpg',alt:'The website screen in the film today: a pink block with a heart, grey text bars and three colour blocks',place:where,size:'landscape, 3:2',text:
+`Create one landscape picture, aspect ratio 3:2.
+
+PURPOSE
+A product picture on the website of a cute online shop for sweets and gifts. It is shown very small, about as wide as a thumb, so it must be readable at a glance.
+
+SUBJECT
+${what}
+
+LAYOUT
+- One clear subject in the centre, filling about 60% of the height, seen from slightly above.
+- Leave free space on all four sides, because the edges and corners are cropped later.
+- Plain background in ${back}, with only one soft shadow under the subject.
+
+STYLE
+Cute 3D toy look: rounded, chunky shapes, smooth matte surfaces with small soft highlights, soft light from the upper left. Clear, friendly colours and strong contrast between subject and background. No tiny details.
+
+DO NOT ADD
+People, animals, hands, text, letters, numbers, prices, logos, labels, frames, borders, buttons.`});
+const obj=(id,title,what,ratio)=>({id,title,img:'ref/'+id+'.jpg',attach:id+'.jpg',size:ratio+', transparent PNG',cut:1,text:
+`Redraw the attached object as a more detailed, prettier version. Aspect ratio ${ratio}. Real transparent background (PNG with alpha channel).
+
+KEEP FROM THE ATTACHED PICTURE
+The straight front view, the overall outline, the proportions, the main colours and the position of every part.
+
+IMPROVE
+${what}
+
+STYLE
+Cute 3D toy look with clean, soft two-step shading, as in a cartoon. Light from the upper left, shaded side on the right. One thin, even, dark outline (#2a2226) around the object and its main parts, as in the attached picture. Rounded, chunky shapes, no tiny details.
+
+LAYOUT
+The whole object is visible and centred, with a small empty margin on all sides. It stands upright on an invisible flat floor.
+
+DO NOT ADD
+Ground, grass, a shadow on the floor, background, glow, people, animals, faces, text, letters, numbers, logos.`});
+const L={
+bg:[
+bg('01','Scene 1: first inquiry (ご相談・ご依頼)','a friendly little shopping town in the morning','Low, rounded hills with a loose row of small toy houses and shops at their foot. Pastel roofs, simple striped awnings, a few round bushes between the houses. Behind them one more row of very pale hills.','#d0eee4','#def3e0','#95d187','cream, soft pink and light blue'),
+bg('02','Scene 2: interview (ヒアリング・要件整理)','a quiet lake on a clear day','A calm, pale lake across the whole width. Small rounded islands, a short wooden pier, two or three little sailing boats with plain sails, and a few lakeside cottages in front of soft hills.','#c6e8f1','#d2eff3','#80cad7','white, light wood and soft coral'),
+bg('03','Scene 3: proposal and estimate (ご提案・お見積り)','a little town that is still being planned and built from toy blocks','Half-finished houses made of large, rounded building blocks. Neat stacks of blocks, two low toy cranes with rounded arms, a few finished houses with simple roofs, and soft golden hills behind.','#ffe5b2','#ffedbd','#ffce58','cream, warm orange and soft red'),
+bg('04','Scene 4: order and contract (ご発注・契約)','a cherry blossom garden in spring','A loose row of round, fluffy cherry trees in full bloom, a small arched garden bridge, one low garden pavilion with a plain rounded roof, and soft pink hills behind.','#ffd3ca','#ffddd4','#ff9a95','white, pale pink and soft wood brown'),
+bg('05','Scene 5: design and development at night (設計・デザイン・開発)','a sleeping toy city at night','A calm skyline of rounded, simple buildings in different heights, in two layers, the far one paler. A few small windows glow in warm yellow. Soft, dark hills behind.','#6d60af','#7669bb','#2b317f','warm window yellow and soft violet',' The whole picture is a quiet night scene: dark, but not black.'),
+bg('06','Scene 6: progress check (中間報告・確認)','lavender hills in the early morning','Wide, rounded hills with soft rows of lavender. On the hills stand a small round observatory with a dome and a short telescope, two or three tiny farmhouses, and a few round trees in pale violet.','#eddadc','#f9e3d8','#c6a9e3','cream, pale peach and soft pink'),
+bg('07','Scene 7: changes and improvements (修正・改善)','a cosy village of workshops in the late afternoon','Small, rounded workshops with zigzag roofs, short chimneys without smoke, one water wheel, a few ladders leaning against walls, and two large rounded gear wheels half hidden behind roofs. Soft orange hills behind.','#fed9bf','#ffe3cb','#feac70','cream, brick red and soft teal'),
+bg('08','Scene 8: final check (最終確認)','a perfectly kept mint-green garden','Neat, rounded hedges, a pale glass greenhouse with a curved roof, a small round fountain, a few ball-shaped trees at even distances, and soft green hills behind. Everything looks tidy and finished.','#caecdc','#d9f3e6','#7dd0a6','white, pale yellow and soft pink'),
+bg('09','Scene 9: delivery and launch (納品・公開)','a toy launch base by the sea on a clear day','Low, rounded hangars, one small control tower with plain windows, two satellite dishes, a few round storage tanks, a strip of calm sea, and pale blue mountains behind. No rocket: the film adds its own.','#c2dbf9','#d2e8fd','#7ab8f5','white, soft red and pale yellow'),
+bg('10','Scene 10: success (成功・喜び)','a cheerful festival town at golden hour','Rounded festival tents with striped tops, a small Ferris wheel, a few toy houses with round towers, fluffy pink blossom trees, and soft pink hills behind. No flags across the sky and no fireworks: the film adds its own decorations.','#ffd5ad','#ffe2ae','#ff98ab','cream, golden yellow, mint and light blue')],
+web:[
+web('web-main','Main picture','A round gift box in soft white with a large rose-red ribbon, slightly open. Pink macarons and one glossy, rose-red heart are inside.','soft pink (#f9b4bf)','the large pink block with the heart'),
+web('web-card-1','Card 1','A small square gift box in cream with a rose-red ribbon and bow.','soft blue (#8dbcee)','the blue block'),
+web('web-card-2','Card 2','One cupcake with thick white cream and a single big strawberry on top, in a rose-red paper cup.','warm yellow (#fcc85a)','the yellow block'),
+web('web-card-3','Card 3','Three heart-shaped cookies with smooth pink icing, leaning against each other.','soft green (#90cc98)','the green block')],
+obj:[
+obj('shop','Shop in scene 1','Rounded roof tiles in the same red. Soft folds in the red and white striped awning. Simple cakes and gift boxes behind the window. A flower box below the window, a small lamp and a doorstep at the blue door on the right. The round white sign with the pink heart stays at the top left.','1:1 (square)'),
+obj('tree-green','Green tree','A fuller, round crown made of several soft leaf clouds, with lighter areas at the upper left and three or four single leaves standing out. A slightly curved trunk with one short branch and a wider foot.','3:4 (portrait)'),
+obj('tree-pink','Cherry blossom tree','A fuller, round crown made of several soft blossom clouds in the same pink, with a few simple five-petal flowers in white and pale pink. A slightly curved trunk with one short branch and a wider foot.','3:4 (portrait)'),
+obj('plant','Potted plant','Thick, glossy leaves with one clear centre line each and slightly different greens. A rounded, white ceramic pot with one soft pink stripe and a little brown soil.','3:4 (portrait)')],
+fix:[
+['The background is too busy or too strong','Keep the same scenery, but make it calmer: remove half of the small details, lower the contrast, and let distant things fade more into the sky colour. Keep the layout.'],
+['The ground is not empty or starts at the wrong height','Keep everything above the ground. The ground must begin exactly 57% down from the top edge, as in my layout guide, and everything below that line must be one plain, empty colour without paths, objects or shadows.'],
+['Scenery reaches into the sky','Make the scenery lower. The top 22% of the picture must be smooth, empty sky with nothing in it.'],
+['Letters, signs or characters appear','Remove all letters, numbers, signs, people and animals. Change nothing else.'],
+['A grey checkerboard is painted behind an object','The checkerboard is painted into the picture. Show the same object, unchanged, on one completely flat, bright blue (#0050ff) background without any shadow. I will cut it out myself.','For the shop, write “bright green (#00ff00)” instead, because its door is blue.']]};
+const $=(t,a={},...c)=>{const e=Object.assign(document.createElement(t),a);e.append(...c);return e};
+const copyBtn=text=>{const b=$('button',{type:'button',textContent:'Copy prompt'});b.onclick=async()=>{try{await navigator.clipboard.writeText(text)}catch{const a=$('textarea',{value:text});document.body.append(a);a.select();document.execCommand('copy');a.remove()}b.textContent='Copied';b.className='ok';setTimeout(()=>{b.textContent='Copy prompt';b.className=''},1800)};return b};
+let done={};try{done=JSON.parse(localStorage.imagePrompts||'{}')}catch{}
+for(const box of document.querySelectorAll('[data-list]')){const k=box.dataset.list;
+ for(const x of L[k]){
+  if(k==='fix'){const d=$('div',{},$('h3',{textContent:x[0]}),$('pre',{textContent:x[1]}),copyBtn(x[1]));if(x[2])d.append($('p',{textContent:x[2],style:'margin-top:10px'}));box.append(d);continue}
+  const c=$('input',{type:'checkbox',id:'done-'+x.id,checked:!!done[x.id]});c.onchange=()=>{done[x.id]=c.checked;try{localStorage.imagePrompts=JSON.stringify(done)}catch{}};
+  const dl=$('dl');for(const [a,b] of [['Attach',x.attach],['Goes on',x.place],['Save as',x.id+'.png'],['Shape',x.size]])if(b)dl.append($('dt',{textContent:a}),$('dd',{},/\.(jpg|png)$/.test(b)?$('code',{textContent:b}):b));
+  box.append($('article',{id:x.id,className:x.cut?'cut':''},$('div',{},$('img',{src:x.img,alt:x.alt||'Picture to attach for '+x.title,loading:'lazy'}),dl),$('div',{},$('h3',{textContent:x.title}),$('pre',{textContent:x.text,tabIndex:0}),$('div',{className:'row'},copyBtn(x.text),$('label',{htmlFor:c.id},c,'Finished')))));
+ }}
+}</script>
+</body>
+</html>
