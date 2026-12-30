@@ -7,7 +7,9 @@
   /* ---------- pictures from art.js ---------- */
   const sheet = {}, sheets = {};
   /* decode them before the stage is built */
-  P.loadArt = () => Promise.all(Object.keys(S.ART).map((n) => { const i = new Image(); i.src = S.ART[n]; return i.decode().then(() => { sheets[n] = i; }); }));
+  const read = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
+  P.loadArt = () => Promise.all([...Object.keys(S.ART).map((n) => read(S.ART[n]).then((i) => { sheets[n] = i; })), ...S.PLACES.map((s, j) => read(s).then((i) => { P.places[j] = i; }))]);
+  P.places = [];
   const art = (n) => sheet[n] || (sheet[n] = (() => { const t = new T3.Texture(sheets[n]); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; })());
   const lit = (n, o) => once('lit' + n, () => new T3.MeshToonMaterial({ map: art(n), gradientMap: S.plain.gradientMap, ...o }));
   /* the light is already painted in, so every point faces the lamp and only the colour of the scene's light is added */
@@ -18,6 +20,21 @@
   /* free-standing ones turn with the camera (director.js); w = width of the soft shade under them in light mode */
   P.cuts = [];
   const stand = (k, m, x, y, z, w) => { m.position.set(x, y, z); m.userData.shade = w; k.g.add(m); P.cuts.push(m); return m; };
+
+  /* the landscape far behind the stage: one upright sheet that always faces the camera and shows the strip of the current
+     scene (a). On the way to the next scene (b) the new strip sweeps in from the right, k = 0..1 */
+  P.landscape = () => {
+    const tex = P.places.map((i) => { const t = new T3.Texture(i); t.wrapS = T3.MirroredRepeatWrapping; t.premultiplyAlpha = true; t.anisotropy = 4; t.needsUpdate = true; return t; });
+    const m = new T3.Mesh(new T3.PlaneGeometry(1, 1).translate(0, 0.5, 0), new T3.ShaderMaterial({ transparent: true, depthWrite: false, premultipliedAlpha: true, blending: T3.CustomBlending, blendSrc: T3.OneFactor, blendDst: T3.OneMinusSrcAlphaFactor,
+      uniforms: { a: { value: tex[0] }, b: { value: tex[0] }, ua: { value: 0 }, ub: { value: 0 }, fa: { value: 1 }, fb: { value: 1 }, w: { value: 1 }, view: { value: 1 }, k: { value: 1 }, mist: { value: 0 }, air: { value: new T3.Vector3() } },
+      vertexShader: 'uniform float w; varying vec2 p; void main(){ p = vec2(position.x * w, position.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `uniform sampler2D a, b; uniform float ua, ub, fa, fb, view, k, mist; uniform vec3 air; varying vec2 p;
+        void main(){ vec4 c; float s = .34, x = p.x / view;
+          if (k >= 1.) c = texture2D(b, vec2(p.x * fb + ub, p.y)); else { float m = smoothstep(-s, s, x - mix(1. + s, -1. - s, k)); c = mix(texture2D(a, vec2(p.x * fa + ua, p.y)), texture2D(b, vec2(p.x * fb + ub, p.y)), m); }
+          if (mist > 0.) c.rgb = mix(c.rgb, air * c.a, mist * smoothstep(.12, -.42, x)); /* calmer behind the opening words */
+          gl_FragColor = c * smoothstep(0., .012, p.y); }` }));
+    m.renderOrder = -1; m.frustumCulled = false; m.userData.tex = tex; m.userData.ratio = P.places[0].width / P.places[0].height; return m;
+  };
 
   /* ---------- puffy symbols from the banner ---------- */
   /* two soft lobes meeting in a point, puffed like a cushion */

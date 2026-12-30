@@ -128,7 +128,7 @@
       await P.loadArt(); const jobs = [...S.warm, P.heartGeo, P.starGeo, P.cloudGeo, P.question, P.arrow, P.bulb, P.check, P.pompom, P.rocket];
       for (let i = 0; i < jobs.length; i++) { jobs[i](); bar.style.transform = `scaleX(${((i + 1) / (jobs.length + 3)).toFixed(3)})`; await rest(); }
       W = S.film.build(scene); W.key.castShadow = !lite; const sh = W.key.shadow; sh.mapSize.set(2048, 2048); Object.assign(sh.camera, { left: -8.5, right: 8.5, top: 8, bottom: -7, near: 1, far: 30 }); sh.normalBias = 0.035; sh.bias = -0.0004;
-      await rest(); resize(); T = toT(); S.film.frame(W, T, clock, cam, size); R.compile(scene, cam); scene.traverse((o) => { if (o.material && o.material.map) R.initTexture(o.material.map); });
+      await rest(); resize(); T = toT(); S.film.frame(W, T, clock, cam, size); R.compile(scene, cam); scene.traverse((o) => { if (o.material && o.material.map) R.initTexture(o.material.map); }); W.land.userData.tex.forEach((t) => R.initTexture(t));
     } catch (e) { console.error(e); return plain(e.message); }
     addEventListener('resize', resize); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', measure);
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
