@@ -9,7 +9,7 @@ window.Story = Object.assign(window.Story || {}, {
     SCENES: {
       year: { name: '2027年 新年' },
       family: { name: '家族と', cap: [['家族と過ごす、お正月。', 0.7, 8.2]] },
-      friends: { name: '友だちと', cap: [['友だちと、思いっきり遊ぶ日。', 1.0, 9.4]] },
+      friends: { name: '友だちと', cap: [['友だちと、思いっきり遊ぶ日。', 1.0, 5.6]] },
       love: { name: '大好きな人と', cap: [['大好きな人と、ふたりの時間。', 1.0, 4.0]] },
       idea: { name: 'ひらめき', cap: [['大切な人の笑顔を、\nもっと増やしたい。', 0.9, 4.4, 'low'], ['仕事を、依頼しよう！', 7.3, 11.9]] },
       apply: { name: '応募者', cap: [['応募が、続々と届きました。', 1.3, 5.6], ['お願いしたいのは…', 5.9, 8.9]] },
@@ -19,6 +19,7 @@ window.Story = Object.assign(window.Story || {}, {
     /* speech bubbles: c = お客様, m = Love_Apple */
     SAY: [
       { scene: 'year', who: 'm', from: 5.5, to: 9.3, side: 'phone', text: '2027年も、\nよろしくお願いします！' },
+      { scene: 'friends', who: 'c', from: 6.1, to: 7.55, text: 'わぁーっ！' },
       { scene: 'idea', who: 'c', from: 4.75, to: 5.9, text: 'そうだ！', side: 'wide' },
       { scene: 'apply', who: 'c', from: 9.6, to: 13.0, text: 'Love_Appleさんに、\nお願いしたい！' },
     ],

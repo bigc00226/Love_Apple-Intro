@@ -72,6 +72,25 @@
       g.globalAlpha = 0.35; g.fillStyle = '#7f98e0'; g.beginPath(); g.moveTo(0.2, top - 0.2); g.lineTo(1.0, top + 1.6); g.lineTo(0.7, top + 3.2); g.lineTo(2.4, top + 7); g.lineTo(w / 2, bot); g.lineTo(w / 2, top - 1); g.fill(); g.restore();
     }, 44); m.material.fog = false; m.material.depthWrite = false; m.renderOrder = -2; return m;
   };
+  /* a Japanese snowman: two balls, a bucket for a hat */
+  Q.snowman = () => {
+    const g = group(), b = kit(), top = group(), h = kit(), f = kit();
+    b.add(G.ball(), W0, [0, 0.72, 0], [0, 0, 0], [0.86, 0.8, 0.82]); [[-0.62, 0.05, 0.3, 0.5, 0.2], [0.6, 0.02, 0.34, 0.56, 0.22], [0, 0, 0.6, 0.6, 0.2]].forEach(([x, y, z, r, q]) => b.add(G.ball(), W0, [x, y, z], [0, 0, 0], [r, q, r * 0.8]));
+    b.add(G.tor(0.47, 0.115), '#4b9fe8', [0, 1.36, 0.02], [PI / 2, 0, 0], [1, 0.95, 1]); b.add(G.box(0.24, 0.52, 0.1, 0.05), '#4b9fe8', [0.3, 1.08, 0.62], [-0.32, 0.3, 0.12]); b.add(G.box(0.245, 0.09, 0.106, 0.03), W0, [0.335, 0.9, 0.685], [-0.32, 0.3, 0.12]);
+    [-1, 1].forEach((s) => { b.add(stroke([[s * 0.72, 0.95, 0.1], [s * 1.05, 1.2, 0.16], [s * 1.3, 1.52, 0.18]], 0.04, '#8a5a3c')); b.add(stroke([[s * 1.12, 1.28, 0.16], [s * 1.36, 1.26, 0.2]], 0.03, '#8a5a3c')); b.add(stroke([[s * 1.2, 1.4, 0.17], [s * 1.16, 1.62, 0.18]], 0.03, '#8a5a3c')); });
+    g.add(b.mesh({ line: '#7f95c8' }));
+    h.add(G.ball(), W0, [0, 0.5, 0], [0, 0, 0], [0.62, 0.57, 0.6]); h.add(G.cyl(0.42, 0.31, 0.5, 0.05), '#e8505b', [-0.06, 0.9, 0], [0, 0, 0.12]); h.add(G.tor(0.43, 0.035), '#c93a48', [-0.06, 0.92, 0], [PI / 2, -0.12, 0]); h.add(G.ball(), W0, [-0.12, 1.4, 0], [0, 0, 0.12], [0.31, 0.09, 0.3]);
+    h.add(G.cyl(0.075, 0.012, 0.42, 0.012, 14), '#ff9a3c', [0, 0.47, 0.54], [PI / 2, 0, 0]); top.add(h.mesh({ line: '#7f95c8' }));
+    [-1, 1].forEach((s) => { f.add(G.ball(), INK, [s * 0.2, 0.6, 0.545], [0, 0, 0], [0.058, 0.068, 0.04]); f.add(G.ball(), W0, [s * 0.2 - 0.016, 0.625, 0.58], [0, 0, 0], [0.018, 0.02, 0.01]); f.add(G.ball(), '#ffa9b0', [s * 0.36, 0.43, 0.465], [0, s * 0.6, 0], [0.09, 0.055, 0.02]); }); f.add(stroke([[-0.17, 0.32, 0.565], [-0.09, 0.265, 0.578], [0, 0.245, 0.58], [0.09, 0.265, 0.578], [0.17, 0.32, 0.565]], 0.017, INK));
+    top.add(on(f.geo())); top.position.y = 1.32; g.add(top); g.userData.head = top; return g;
+  };
+  /* a paraffin stove with a kettle: warm rooms in winter */
+  Q.stove = (c = '#fff4e2') => {
+    const g = group(), k = kit(); k.add(G.cyl(0.52, 0.56, 0.1, 0.04), '#5a5668'); k.add(G.cyl(0.42, 0.46, 0.4, 0.05), c, [0, 0.1, 0]); k.add(G.cyl(0.36, 0.36, 0.05, 0.02), '#8b8798', [0, 0.5, 0]); k.add(G.cyl(0.4, 0.4, 0.07, 0.025), '#5a5668', [0, 1.06, 0]);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * PI * 2 + 0.2; k.add(G.cyl(0.016, 0.016, 0.54, 0.004, 6), '#8b8798', [cos(a) * 0.35, 0.54, sin(a) * 0.35]); } k.add(G.tor(0.352, 0.014), '#8b8798', [0, 0.8, 0], [PI / 2, 0, 0]);
+    k.add(G.ball(), '#e8505b', [0, 1.3, 0], [0, 0, 0], [0.31, 0.2, 0.31]); k.add(G.cyl(0.13, 0.11, 0.06, 0.02), '#c93a48', [0, 1.45, 0]); k.add(G.ball(), '#ffd35c', [0, 1.53, 0], [0, 0, 0], 0.045); k.add(stroke([[0.26, 1.27, 0.02], [0.4, 1.36, 0.02], [0.45, 1.46, 0.02]], 0.045, '#e8505b')); k.add(stroke([[-0.22, 1.42, 0], [-0.16, 1.66, 0], [0, 1.73, 0], [0.16, 1.66, 0], [0.22, 1.42, 0]], 0.022, '#5a5668')); g.add(k.mesh({ w: 0.9 }));
+    const fire = new T3.Mesh(G.cyl(0.27, 0.29, 0.5, 0.03), basic({ color: '#ff9d45' })); fire.position.y = 0.54; g.add(fire); const l = Q.halo('#ffb066', 2.3, 0.42); l.position.set(0, 0.8, 0.4); g.add(l); return g;
+  };
   /* heaps of snow */
   Q.drift = (list) => { const k = kit(); list.forEach(([x, z, w, h, d]) => k.add(G.ball(), W0, [x, 0, z], [0, 0, 0], [w, h, d])); return k.mesh({ line: SNOWINK }); };
   const standing = (n, h, part) => { const m = P.cut(n, h, part); m.castShadow = true; return m; };

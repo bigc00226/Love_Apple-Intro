@@ -79,6 +79,7 @@ br.s { display: none; }
 #load b { display: block; height: 100%; border-radius: 9px; background: #ffc93c; transform-origin: 0 50%; transform: scaleX(.02); transition: transform .25s; }
 .on #load { display: none; }
 #hint { left: 50%; bottom: calc(max(2.4vh, 14px) + 72px); translate: -50% 0; display: flex; align-items: center; gap: 11px; padding: 7px 18px 7px 13px; border-radius: 99px; background: #fff; font-size: 15px; white-space: nowrap; visibility: hidden; }
+@media (max-height: 720px) and (max-aspect-ratio: 4/5) { #hint { left: 68%; font-size: 13px; gap: 8px; } }
 #hint svg { width: 19px; height: 27px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; }
 #hint line { animation: wheel 1.5s ease-in-out infinite; }
 @keyframes wheel { 0%, 20% { transform: none; } 70%, 100% { transform: translateY(8px); opacity: 0; } }
