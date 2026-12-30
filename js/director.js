@@ -1,7 +1,7 @@
 /* director.js — the film. Everything on screen is a function of story time T (seconds), so it
    plays forwards, backwards or paused; `clock` only adds idle life (blinks, breathing, drifting). */
 (() => {
-  const S = window.Story, { P, C, G, kit, toy, group, toon, seg, lerp, clamp, smooth, ease, pop, fade, rnd, track, col, Bear, INK } = S;
+  const S = window.Story, { P, C, G, kit, toy, group, toon, seg, lerp, clamp, smooth, ease, pop, fade, rnd, track, col, Bear, INK, cues: q, hop, eyeAt, GLANCE, wink, hello, greet, tapping, act } = S;
   const { sin, cos, abs, max, min, PI, tan, floor } = Math, T3 = THREE;
   const GAP = 12, X = (i) => i * GAP, SC = S.SCENES, rad = (d) => (d * PI) / 180;
 
@@ -73,7 +73,6 @@
   const floorY = (x) => { const i = Math.round(x / GAP), d = abs(x - X(i)); return 0.14 * (1 - smooth(seg(d, 3.5, 4.5))); };
 
   /* ---------- acting ---------- */
-  const q = (s) => s.trim().split(/\s*;\s*/).filter(Boolean).map((r) => { const [t, p, d] = r.split(' '); return { t: +t, p, d: d ? +d : 0.6 }; });
   const POSE_C = q(`0 offer; 5.25 toss .4; 5.95 pray; 12.2 run .3; 14.45 stand; 14.8 chin; 21.2 run .3; 23.05 stand; 23.4 pray; 29.65 run .3; 31.5 stand; 31.9 pray; 36.6 bow .6; 37.6 pray; 38.3 wave; 46 run .1;
     51.45 stand .45; 51.85 magnify; 57.6 run .4; 59.95 stand; 60.25 chin; 66.2 run .3; 68.4 stand; 68.75 pray; 74.7 run .3; 76.9 stand; 77.35 fist; 80.5 cheer; 84 thumbs .4; 92.6 cheer .4; 93.6 thumbs; 97.05 run .35; 98.45 pray`);
   const POSE_M = q(`0 wave; 5.2 stand; 6.2 hold .5; 7.7 gasp .35; 8.15 heart; 12.05 run .3; 14.25 stand; 17.85 thumbs; 21.0 run .3; 22.9 stand; 24.4 showL; 26.05 point; 29.45 run .3; 31.4 stand; 34.3 gasp .4; 35.0 clasp .6; 36.5 claspBow .6; 37.6 clasp; 38.25 run .3;
@@ -86,33 +85,12 @@
   const LOOK_M = track([[0, -0.05, 0], [1.6, -0.4, 0], [5, -0.35, 0], [6.4, -0.3, -0.1], [6.8, -0.1, 0.25], [7.6, 0, 0.22], [8, 0.1, -0.08], [9, 0.15, 0], [11.9, -0.1, 0], [14.6, -0.3, 0], [16, -0.35, -0.05], [17.7, -0.35, 0.05], [18.2, 0.12, 0], [20.8, 0, 0], [23.2, -0.3, 0], [25, -0.35, -0.02], [26, -0.1, -0.05], [26.6, 0.1, 0], [29, 0, 0], [32, -0.2, 0], [33.7, -0.4, -0.22], [34.6, -0.4, 0.12], [35.2, 0, 0.04], [38, 0, 0], [40.6, 0, 0.1], [41.6, 0.3, 0.02], [44.4, 0.3, 0], [45.2, -0.1, -0.05], [46.8, -0.05, 0.08], [47.6, 0.35, -0.06], [48.6, 0, 0], [51.4, -0.2, 0], [52.4, -0.4, 0], [54, 0.1, 0], [57.4, 0, 0], [60.4, -0.35, 0], [62.6, -0.3, 0], [63, 0.1, 0], [66, 0, 0], [68.8, -0.35, 0], [70.6, -0.35, 0], [71.8, 0.1, 0.03], [74.4, 0, 0], [77, 0, 0.1], [79.6, 0.1, 0.08], [80.6, 0.25, 0], [81.6, 0.1, -0.1], [82.5, -0.25, -0.5], [84.5, -0.2, -0.5], [85.4, 0, 0], [89.6, 0, 0], [92.4, 0.05, 0], [96, 0, 0], [98.2, 0, 0.1], [99, 0, 0], [S.END, 0.04, 0]]);
   const HOP_C = [[6.0, 0.12], [27.2, 0.16], [34.42, 0.1, 0.25], [37.0, 0], [63.9, 0.16], [69.0, 0.2], [70.3, 0.14], [77.45, 0.34], [78.0, 0.2], [80.7, 0.2], [81.4, 0.26], [89.8, 0.2], [92.7, 0.28], [93.4, 0.28], [94.5, 0.26], [95.2, 0.26]];
   const HOP_M = [[1.0, 0.14], [2.4, 0.14], [7.72, 0.36], [8.35, 0.08], [18.0, 0.24], [26.2, 0.28], [34.42, 0.16, 0.3], [47.6, 0.4], [54.2, 0.1], [62.95, 0.3], [64.7, 0.16], [70.9, 0.2], [81.7, 0.3], [82.3, 0.3], [89.4, 0.3], [90.1, 0.3], [90.8, 0.3], [92.0, 0.28], [93.0, 0.3], [93.7, 0.3], [94.4, 0.3], [95.1, 0.28], [98.35, 0.26]];
-  function hop(list, T) {
-    let y = 0, s = 0;
-    for (const [t, h, d = 0.5] of list) { if (!h || T < t - 0.18 || T > t + d + 0.45) continue;
-      if (T < t) s -= 0.085 * sin(PI * seg(T, t - 0.18, t)) ; else if (T < t + d) { const u = (T - t) / d; y = h * 4 * u * (1 - u); s += 0.07 * sin(PI * u); } else { const u = seg(T, t + d, t + d + 0.45); s -= 0.09 * sin(u * PI * 2.2) * (1 - u); } }
-    return [y, 1 + s / (1 + 3 * abs(s))];
-  }
   /* highest hop while each speech bubble is up: the bubble waits above it instead of covering the ears */
   const LIFT = SC.map((s) => [['ct', HOP_C], ['mt', HOP_M]].map(([k, l]) => { let v = 0; if (s[k]) for (let t = s[k][0]; t <= s[k][1]; t += 0.02) v = max(v, hop(l, t)[0]); return v && v + 0.08; }));
-  const cue = (list, T) => { let i = 0; while (i < list.length - 1 && T >= list[i + 1][0]) i++; return [list[i], list[max(0, i - 1)], seg(T, list[i][0], list[i][0] + 0.16)]; };
   const talk = (T, key) => { for (const s of SC) { const w = s[key]; if (w && T > w[0] + 0.1 && T < w[0] + 1.5) return true; } return false; };
-  /* eyes that look around: list of [time, x, y], jumping quickly from one point to the next like real eyes */
-  function eyeAt(list, len, t, out) { t = ((t % len) + len) % len; let i = 0; while (i < list.length - 1 && t >= list[i + 1][0]) i++; const a = list[(i + list.length - 1) % list.length], b = list[i], k = smooth(seg(t, b[0], b[0] + 0.11)); for (let q = 1; q < 4; q++) out[q - 1] = lerp(a[q] || 0, b[q] || 0, k); return out; }
-  const GLANCE = [[0, 0, 0], [1.9, 0.5, 0.1], [2.7, 0, 0], [4.4, -0.45, 0.05], [5.0, -0.2, -0.3], [5.6, 0, 0], [7.6, 0.3, 0.35], [8.2, 0, 0]];
   /* checking the delivery: read three lines of the screen, look up in delight, glance at the maker. third number = eye opens wider */
   const CHECK = [[0, 0.3, 0.6], [0.34, 0.65, 0.6], [0.64, 1, 0.55], [0.98, 0.25, 0.1], [1.3, 0.6, 0.1], [1.62, 1, 0.05], [1.96, 0.25, -0.5], [2.3, 0.62, -0.55], [2.62, 0.95, -0.5], [3.05, 0, 0, 1], [4.1, 0.95, 0, 0.4], [4.75, -0.7, 0.1], [5.2, -0.2, -0.45]], CHECK_L = 5.7, CHECK_B = [0.92, 3.0, 3.42, 4.7];
-  const wink = (t, len, at) => { t = ((t % len) + len) % len; let v = 0; for (const a of at) v = max(v, sin(PI * seg(t, a, a + 0.17))); return v; };
-  /* a friendly wave: the forearm swings from the elbow, the hand comes late, the fingers last. k = strength 0..1 */
-  const hello = (p, k) => ({ d: [0, 0.03 * k * abs(cos(p)), 0.03 * k * sin(p * 0.5)], fan: k * 0.44 * sin(p), wag: k * (0.44 * sin(p) - 0.72 * sin(p - 0.7)), trail: -0.17 * k * sin(p - 1.5), ripple: 0.35 * smooth(seg(k, 0, 0.15)) + 0.65 * k, beat: p });
-  /* three or four swings, a short breath, and again */
-  const HELLO = 3.7, greet = (t) => { const u = ((t % HELLO) + HELLO) % HELLO; return [u * 7.9, 0.1 + 0.9 * smooth(seg(u, 0, 0.5)) * (1 - smooth(seg(u, 2.75, 3.5)))]; };
   const gzC = [0, 0, 0], gzM = [0, 0, 0];
-  function act(bear, T, clock, o) {
-    const [f, g, u] = cue(o.face, T), b = (clock + o.seed) % (3.4 + o.seed), bl = b < 0.14 ? sin((b / 0.14) * PI) : 0, change = f[1] !== g[1] ? 1 - abs(u * 2 - 1) : 0;
-    bear.pose(o.poses, T); const [hy, sq] = hop(o.hops, T), lk = o.look(T), br = sin(clock * 2.1 + o.seed) * 0.006;
-    let mouth = lerp(g[2], f[2], u); if (talk(T, o.key)) mouth = 0.3 + 0.7 * abs(sin(T * 10));
-    bear.apply({ x: o.x, y: (bear.floor = o.y) + hy, z: o.z, yaw: o.yaw, run: o.run, phase: o.phase, head: o.head, squash: sq + br * (1 - o.run) + (o.bounce || 0), lean: o.lean || 0, look: [lk[0] * (1 - o.run) + o.peek + (o.nod ? o.nod[0] : 0), lk[1] + (o.nod ? o.nod[1] : 0)], tilt: sin(clock * 0.9 + o.seed) * 0.018 + (o.tilt || 0), gaze: o.gaze, eyes: u < 0.5 && f[1] !== g[1] ? g[1] : f[1], blink: max(bl * (o.wink === undefined ? 1 : 0), change, o.wink || 0), mouth, brow: f[3], browY: f[4], air: hy, clock, L: o.L, R: o.R });
-  }
 
   /* ---------- stage building ---------- */
   function build(scene) {
@@ -237,14 +215,14 @@
 
     /* --- bears --- */
     const c = where(runsC(nar), T, STAND_C(T, face1)[0], az), m = where(runsM(nar), T, STAND_M(T, face1)[0], az), yD5 = -0.42, yD9 = -0.5;
-    const tp = (T > 40.6 && T < 47.4) || (T > 77 && T < 79.5) ? 1 : 0, KEYS = [0, 2, 1, 0, 1, 2, 0, 2], key = (s) => { const b = T * 5.2 + s, n = floor(b), u = b - n, hit = tp * sin(PI * u) ** 2, f = KEYS[((n % 8) + 8) % 8], tap = [0, 0, 0]; tap[f] = hit; tap[(f + 1) % 3] = hit * 0.25; return { d: [(f - 1) * 0.018 * hit, 0.02 * (1 - hit) * tp, 0], tap }; };
+    const tp = (T > 40.6 && T < 47.4) || (T > 77 && T < 79.5) ? 1 : 0, key = (s) => tapping(T, s, tp);
     const byeK = fade(T, 38.55, 41.4, 0.45), byeP = (T - 38.55) * 8.6;
     const look6 = fade(T, 52.15, 57.4, 0.35), e6 = eyeAt(CHECK, CHECK_L, life - 0.4, gzC), wide = e6[2] * look6, wk = look6 > 0.3 ? wink(life - 0.4, CHECK_L, CHECK_B) : undefined; if (look6 < 1) { const g = eyeAt(GLANCE, 9.3, life, [0, 0, 0]); for (let j = 0; j < 2; j++) e6[j] = lerp(g[j] * 0.8, e6[j], look6); }
-    act(W.C, T, life, { poses: POSE_C, face: FACE_C, look: LOOK_C, hops: HOP_C, key: 'ct', seed: 0.7, ...c, y: floorY(c.x), gaze: e6, wink: wk, nod: [e6[0] * 0.05 * look6, -e6[1] * 0.035 * look6 - 0.03 * wide], lean: byeK * 0.03 * sin(byeP - 0.5),
+    act(W.C, T, life, { poses: POSE_C, face: FACE_C, look: LOOK_C, hops: HOP_C, talk: talk(T, 'ct'), seed: 0.7, ...c, y: floorY(c.x), gaze: e6, wink: wk, nod: [e6[0] * 0.05 * look6, -e6[1] * 0.035 * look6 - 0.03 * wide], lean: byeK * 0.03 * sin(byeP - 0.5),
       L: look6 ? { d: [look6 * 0.02 * sin(life * 0.9), look6 * (0.015 * sin(life * 1.4) + 0.02 * wide), look6 * (0.02 * sin(life * 1.1) + 0.04 * wide)] } : undefined, R: byeK ? hello(byeP, byeK) : undefined });
     const [hiP, hiE] = greet(life), hi = T < 5.6 ? 1 - smooth(seg(T, 4.75, 5.35)) : 0;
     const chr = fade(T, 89, 96.4, 0.3), cR = { d: [0, sin(T * 9) * 0.12 * chr, 0] }, cL = { d: [0, -sin(T * 9) * 0.12 * chr, 0] };
-    act(W.M, T, life, { poses: POSE_M, face: FACE_M, look: LOOK_M, hops: HOP_M, key: 'mt', seed: 1.9, ...m, y: floorY(m.x), gaze: eyeAt(GLANCE, 9.3, life + 4, gzM), lean: hi * hiE * 0.028 * sin(hiP - 0.6), tilt: -hi * hiE * 0.045 * sin(hiP - 1.0), bounce: hi * hiE * 0.012 * sin(hiP * 2),
+    act(W.M, T, life, { poses: POSE_M, face: FACE_M, look: LOOK_M, hops: HOP_M, talk: talk(T, 'mt'), seed: 1.9, ...m, y: floorY(m.x), gaze: eyeAt(GLANCE, 9.3, life + 4, gzM), lean: hi * hiE * 0.028 * sin(hiP - 0.6), tilt: -hi * hiE * 0.045 * sin(hiP - 1.0), bounce: hi * hiE * 0.012 * sin(hiP * 2),
       L: tp ? key(0) : hi ? { d: [0.02 * hi * hiE * sin(hiP - 1.2), 0, 0.025 * hi * hiE * sin(hiP - 1.4)] } : cL, R: tp ? key(0.5) : hi ? hello(hiP, hi * hiE) : cR });
     const tight = lerp(1, 0.9, nar), cy0 = floorY(c.x), my0 = floorY(m.x), camYaw = az;
     /* a spot beside a bear's head, in camera-facing space */

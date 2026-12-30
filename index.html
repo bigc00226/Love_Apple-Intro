@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Love_Apple | あけましておめでとうございます 2027</title>
+<meta name="description" content="2027年、あけましておめでとうございます。ご依頼のひらめきから、Love_Appleとの出会いまでを、白くまの3Dアニメーションでご覧いただけます。">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#232a66">
+<link rel="icon" href="assets/avatar.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
+<link rel="stylesheet" href="css/top.css">
+</head>
+<body>
+<header id="head">
+  <a id="brand" href="#"><img src="assets/avatar.webp" alt="" width="44" height="44"><span>Love_Apple</span></a>
+  <a id="jump" class="go" href="story.html#play">制作の流れを見る</a>
+</header>
+<canvas id="film" aria-hidden="true"></canvas>
+
+<main id="story">
+  <h1 id="greet" aria-label="2027年 あけましておめでとうございます"></h1>
+  <p id="cap" aria-live="polite"></p>
+  <p id="count" aria-hidden="true">応募 <b>0</b> 件</p>
+  <div id="sayC" class="say c" aria-hidden="true"><p></p></div>
+  <div id="sayM" class="say m" aria-hidden="true"><p></p></div>
+  <div id="finder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <section id="chat" aria-hidden="true">
+    <header><img src="assets/avatar.webp" alt="" width="40" height="40"><b>Love_Apple</b></header>
+    <ol></ol>
+  </section>
+
+  <section id="next">
+    <a class="pic go" href="story.html#play" tabindex="-1" aria-hidden="true"><img src="assets/flow/01.webp" alt="" width="1120" height="630"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M26 20.5v23a1.5 1.5 0 0 0 2.3 1.3l18-11.5a1.5 1.5 0 0 0 0-2.6l-18-11.5a1.5 1.5 0 0 0-2.3 1.3z"/></svg></a>
+    <h2>この続きは、こちら。</h2>
+    <p>ご相談から成功まで、<br class="s">10の場面でご紹介します。</p>
+    <a class="big go" href="story.html#play">制作の流れを見る</a>
+  </section>
+
+  <div id="load"><span>新しい年を準備しています</span><i><b></b></i></div>
+  <p id="hint"><svg viewBox="0 0 24 34" aria-hidden="true"><rect x="2" y="2" width="20" height="30" rx="10"/><line x1="12" y1="9" x2="12" y2="14"/></svg>スクロールでも進みます</p>
+  <div id="calm">端末の設定に合わせて、動きを控えています。<button id="move" type="button">動きをつけて見る</button></div>
+  <div id="script" class="sr"><h2>あらすじ</h2><ol></ol></div>
+</main>
+
+<nav id="rail" aria-label="場面">
+  <button id="play" type="button" aria-label="自動再生" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/><path class="stop" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/></svg></button>
+  <ol></ol>
+</nav>
+<div id="track"></div>
+
+<section id="more">
+  <h2>制作の流れ</h2>
+  <p>気になる場面から、<wbr>アニメーションを<wbr>ご覧いただけます。</p>
+  <ol id="flow"></ol>
+  <div class="ends"><a class="big go" href="story.html#play">最初から見る</a><a id="contact" class="big" target="_blank" rel="noopener" hidden>相談する</a><button id="again" type="button">新年の映像をもう一度</button></div>
+</section>
+<div id="wipe" aria-hidden="true"></div>
+<noscript><p style="position:relative;z-index:9;padding:24px;color:#fff">2027年、あけましておめでとうございます。<a href="story.html" style="color:#fff">制作の流れ</a>をご覧ください。</p></noscript>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/story.js"></script>
+<script src="js/top/words.js"></script>
+<script src="js/kit.js"></script>
+<script src="js/hands.js"></script>
+<script src="js/bear.js"></script>
+<script src="js/acting.js"></script>
+<script src="js/art.js"></script>
+<script src="js/places.js"></script>
+<script src="js/props.js"></script>
+<script src="js/top/cast.js"></script>
+<script src="js/top/sets.js"></script>
+<script src="js/top/film.js"></script>
+<script src="js/top/main.js"></script>
+</body>
+</html>

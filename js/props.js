@@ -9,7 +9,7 @@
   /* decode them before the stage is built */
   const read = (src) => { const i = new Image(); i.src = src; return i.decode().then(() => i); };
   P.loadArt = () => Promise.all([...Object.keys(S.ART).map((n) => read(S.ART[n]).then((i) => { sheets[n] = i; })), ...S.PLACES.map((s, j) => read(s).then((i) => { P.places[j] = i; }))]);
-  P.places = [];
+  P.places = []; P.sheets = sheets;
   const art = (n) => sheet[n] || (sheet[n] = (() => { const t = new T3.Texture(sheets[n]); t.colorSpace = T3.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; })());
   const lit = (n, o) => once('lit' + n, () => new T3.MeshToonMaterial({ map: art(n), gradientMap: S.plain.gradientMap, ...o }));
   /* the light is already painted in, so every point faces the lamp and only the colour of the scene's light is added */
@@ -17,6 +17,7 @@
   /* a cut-out, h high, standing on its lower edge. part = how much of the picture is used, from the top */
   const cutGeo = (n, h, part = 1) => once('cut' + n + h + part, () => { const i = sheets[n], g = new T3.PlaneGeometry((h * i.width) / i.height, h * part).translate(0, (h * part) / 2, 0), u = g.attributes.uv; for (let j = 0; j < 4; j++) if (!u.getY(j)) u.setY(j, 1 - part); return facing(g); });
   const cut = (n, h, part) => { const m = new T3.Mesh(cutGeo(n, h, part), lit(n, { transparent: true, alphaTest: 0.08, shadowSide: T3.DoubleSide })); m.castShadow = true; return m; };
+  P.cut = cut;
   /* free-standing ones turn with the camera (director.js); w = width of the soft shade under them in light mode */
   P.cuts = [];
   const stand = (k, m, x, y, z, w) => { m.position.set(x, y, z); m.userData.shade = w; k.g.add(m); P.cuts.push(m); return m; };

@@ -10,6 +10,10 @@ button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transpar
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .sr { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* back to the top page */
+#home { position: fixed; z-index: 3; left: max(1.6vw, 12px); top: max(1.8vh, 12px); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px 4px 4px; border-radius: 99px; background: #fff; font-size: 15px; font-weight: 900; text-decoration: none; }
+#home img { display: block; width: 36px; height: 36px; border-radius: 50%; }
+
 /* opening and closing words */
 #hero, #end { left: max(5vw, 20px); top: 50%; width: min(42vw, 560px); transform: translateY(-54%); }
 #hero h1, #end h2 { margin: 0; font-weight: 900; font-size: clamp(30px, min(5.4vw, 13vh), 84px); line-height: 1.16; letter-spacing: -.01em; }
@@ -88,6 +92,7 @@ button, a { font: inherit; color: inherit; -webkit-tap-highlight-color: transpar
   .say { font-size: clamp(12.5px, 3.55vw, 26px); padding: .6em .8em .66em; }
   #step { top: max(3.4vh, 16px); font-size: clamp(23px, 6.7vw, 52px); }
 }
+@media (max-width: 720px) { #home { padding: 4px; } #home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 520px) { #rail { gap: 2px; padding-right: 6px; } #rail li button { width: min(29.5px, 7.6vw); font-size: 13px; } #rail li button b { width: 23px; height: 23px; } }
 @media (max-height: 460px) { .say { font-size: 13px; padding: .4em .9em .45em; line-height: 1.35; } #step { top: 8px; font-size: 20px; } #rail { bottom: 6px; transform: translateX(-50%) scale(.8); transform-origin: 50% 100%; } }
 

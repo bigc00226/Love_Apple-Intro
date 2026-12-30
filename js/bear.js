@@ -6,18 +6,26 @@
   const mixc = (() => { const c = new T3.Color(); return (a, b, k) => c.copy(col(a)).lerp(col(b), k); })();
 
   /* ---------- sculpts ---------- */
+  const skullF = (x, y, z) => {
+    const sx = sqrt(x * x + 0.012), d = D.smin(D.ell(x, y - 0.04, z, 0.74, 0.6, 0.61), D.ell(sx - 0.29, y + 0.17, z - 0.05, 0.48, 0.42, 0.49), 0.25);
+    return D.smin(d, D.ell(x, y + 0.13, z - 0.55, 0.17, 0.12, 0.11), 0.14);
+  };
   const headF = (x, y, z) => {
-    const ax = abs(x), sx = sqrt(x * x + 0.012);
-    let d = D.smin(D.ell(x, y - 0.04, z, 0.74, 0.6, 0.61), D.ell(sx - 0.29, y + 0.17, z - 0.05, 0.48, 0.42, 0.49), 0.25);
-    d = D.smin(d, D.ell(x, y + 0.13, z - 0.55, 0.17, 0.12, 0.11), 0.14);
-    d = D.smin(d, D.ell(ax - 0.5, y - 0.5, z + 0.02, 0.215, 0.215, 0.14), 0.07);
+    const ax = abs(x), d = D.smin(skullF(x, y, z), D.ell(ax - 0.5, y - 0.5, z + 0.02, 0.215, 0.215, 0.14), 0.07);
     return D.smax(d, -D.ell(ax - 0.52, y - 0.525, z - 0.222, 0.15, 0.15, 0.115), 0.05);
+  };
+  /* the friends of the opening film have the same face with other ears */
+  const EARS = {
+    rabbit: { f: (x, y, z) => { const ax = abs(x); return D.smin(skullF(x, y, z), D.cap(ax, y, z, 0.25, 0.45, 0, 0.36, 1.16, -0.05, 0.145, 0.135), 0.08); }, top: 1.36,
+      inner: (q, s) => { q.moveTo(s * 0.215, 0.7); q.bezierCurveTo(s * 0.2, 0.95, s * 0.27, 1.2, s * 0.36, 1.2); q.bezierCurveTo(s * 0.44, 1.18, s * 0.4, 0.9, s * 0.34, 0.68); q.quadraticCurveTo(s * 0.27, 0.62, s * 0.215, 0.7); } },
   };
   const headC = (x, y, z) => {
     const ax = abs(x);
     if (z > 0) { const e = sqrt(((ax - 0.385) / 0.17) ** 2 + ((y + 0.135) / 0.105) ** 2); return mixc('#ffa7a9', WHITE, smooth(seg(e, 0.1, 1.05))); }
     return col(WHITE);
   };
+  /* fur colour f, snout colour m, pink cheeks stay */
+  const headPaint = (f, m) => { const c = new T3.Color(); return (x, y, z) => { c.copy(col(f)); if (z > 0) { const ax = abs(x), k = sqrt((x / 0.27) ** 2 + ((y + 0.165) / 0.17) ** 2), e = sqrt(((ax - 0.385) / 0.17) ** 2 + ((y + 0.135) / 0.105) ** 2); c.lerp(col(m), 1 - smooth(seg(k, 0.86, 1.04))).lerp(col('#ff9a9a'), 0.9 * (1 - smooth(seg(e, 0.1, 1.05)))); } return c; }; };
   const furF = (x, y, z) => {
     let d = D.smin(D.ell(x, y - 0.7, z, 0.47, 0.46, 0.41), D.ell(x, y - 1.05, z, 0.36, 0.3, 0.31), 0.2);
     return D.smin(d, len3(x, y - 0.5, z + 0.43) - 0.1, 0.06);
@@ -138,7 +146,9 @@
   const shoulder = (w, o) => { const k = smooth(seg(w.y, 0.95, 1.35)); return o.set(0.31 + 0.04 * k, 1.0 + 0.06 * k, 0.02 + 0.05 * smooth(seg(w.z, 0.2, 0.6))); };
   const frameOf = (y, x, q) => q.setFromRotationMatrix(mt.makeBasis(x, y, t3.crossVectors(x, y)));
   /* wrist angle is stored relative to the forearm, so hands always travel with their arm */
-  for (const n in POSE) ['L', 'R'].forEach((k) => { const a = POSE[n][k]; if (a.q) return; reach(shoulder(a.w, t0), a.w, a.e, a.L, E1, Fw, Hg); frameOf(Fw, Hg, qa); const y = a.y.normalize(), x = t1.crossVectors(y, a.z).normalize(); frameOf(y, x, qb); a.q = qa.clone().invert().multiply(qb); a.bend = Fw.angleTo(y); });
+  const ready = (P) => ['L', 'R'].forEach((k) => { const a = P[k]; if (a.q) return; reach(shoulder(a.w, t0), a.w, a.e, a.L, E1, Fw, Hg); frameOf(Fw, Hg, qa); const y = a.y.normalize(), x = t1.crossVectors(y, a.z).normalize(); frameOf(y, x, qb); a.q = qa.clone().invert().multiply(qb); a.bend = Fw.angleTo(y); });
+  for (const n in POSE) ready(POSE[n]);
+  const addPose = (n, P) => { ready(P); POSE[n] = P; };
   /* slow start, quick middle, tiny overshoot, soft stop */
   const settle = (u) => { const s = clamp(u / 0.8), a = sin(PI * seg(u, 0, 0.26)), b = sin(PI * seg(u, 0.62, 1)); return s * s * s * (s * (6 * s - 15) + 10) - 0.03 * a * a + 0.045 * b * b; };
   /* one running step: foot is planted for 32% of the cycle and moves exactly with the ground */
@@ -146,14 +156,21 @@
   const step = (p) => { p = p / (PI * 2); p -= Math.floor(p); if (p < DUTY) { const u = p / DUTY; return [STEP * (1 - 2 * u), 0, lerp(-0.3, 0.5, smooth(u))]; } const u = (p - DUTY) / (1 - DUTY), e = smooth(u) * 0.8 + u * 0.2; return [STEP * (2 * e - 1), sin(PI * u) * 0.24, lerp(0.5, -0.3, smooth(u)) + 0.55 * sin(PI * smooth(clamp(u * 1.5)))]; };
 
   class Bear {
-    constructor(kind) {
-      const suit = kind === 'client'; this.kind = kind; this.suit = suit;
+    /* look (opening film): {ears, fur, snout, pad, cloth (colour or paint function), sleeve, trim} */
+    constructor(kind, look = {}) {
+      const suit = kind === 'client', dressed = suit || !!look.cloth, fur = look.fur || WHITE, own = look.fur || look.ears; this.kind = kind; this.suit = dressed;
       this.root = group(); this.sq = group(); this.hip = group(); this.neck = group(); this.head = group();
       this.root.add(this.sq); this.sq.add(this.hip); this.hip.add(this.neck); this.neck.add(this.head);
       this.neck.position.y = 1.12; this.head.position.y = 0.56;
       if (suit) { this.hip.add(toy(parts.suit()), toy(parts.seat())); const a = new T3.Mesh(suitArt(), S.plain); a.receiveShadow = true; this.hip.add(a); }
-      else this.hip.add(toy(parts.fur()));
-      this.head.add(toy(parts.head()), new T3.Mesh(parts.ears(), S.plain));
+      else if (dressed) this.hip.add(toy(once('cloth' + kind, () => S.paint(parts.suit().clone(), look.cloth))), toy(once('seat' + kind, () => S.paint(parts.seat().clone(), fur))));
+      else this.hip.add(toy(look.fur ? once('fur' + kind, () => S.paint(parts.fur().clone(), fur)) : parts.fur()));
+      if (!own) this.head.add(toy(parts.head()), new T3.Mesh(parts.ears(), S.plain));
+      else {
+        const E = EARS[look.ears], paint = headPaint(fur, look.snout || fur);
+        this.head.add(toy(once('head' + kind, () => (E ? sculpt(E.f, [-0.86, -0.72, -0.74], [0.86, E.top, 0.78], 38, paint) : S.paint(parts.head().clone(), paint)))),
+          new T3.Mesh(once('ears' + kind, () => { if (!E) return S.paint(parts.ears().clone(), look.pad || PINK); const k = kit(); [-1, 1].forEach((s) => k.add(decal(shape((q) => E.inner(q, s)), E.f, S.lite ? 0.017 : 0.006, look.pad || PINK, { edge: 0.06 }))); return k.geo(); }), S.plain));
+      }
       /* face */
       const f = faceParts(); this.f = f; this.eyes = {};
       [-1, 1].forEach((s) => {
@@ -165,16 +182,16 @@
       /* legs */
       this.legs = [-1, 1].map((s) => {
         const g = group(), k = kit();
-        k.add(G.ball(), suit ? '#26262b' : WHITE, [0, 0.115, 0.07], [0, 0, 0], [0.175, 0.125, 0.235]);
+        k.add(G.ball(), suit ? '#26262b' : fur, [0, 0.115, 0.07], [0, 0, 0], [0.175, 0.125, 0.235]);
         const foot = toy(k.geo()); g.add(foot);
-        if (!suit) { const p = kit(); p.add(G.ball(), PINK, [0, 0.12, 0.293], [0, 0, 0], [0.075, 0.055, 0.02]); g.add(new T3.Mesh(p.geo(), S.plain)); }
-        const leg = limb(suit ? NAVY : WHITE); this.sq.add(g, leg); return { s, g, leg };
+        if (!suit) { const p = kit(); p.add(G.ball(), look.pad || PINK, [0, 0.12, 0.293], [0, 0, 0], [0.075, 0.055, 0.02]); g.add(new T3.Mesh(p.geo(), S.plain)); }
+        const leg = limb(suit ? NAVY : fur); this.sq.add(g, leg); return { s, g, leg };
       });
       /* arms and hands */
-      this.skin = suit ? suitF : furF;
+      this.skin = dressed ? suitF : furF; const SL = suit ? SUIT : look.sleeve || (typeof look.cloth === 'string' ? look.cloth : WHITE), glove = look.fur ? once('glove' + fur, () => S.toon({ color: fur })) : null;
       this.arms = [-1, 1].map((s) => {
-        const tubeM = limb(suit ? SUIT : WHITE), h = group(), flip = group(), hand = new Hand(); flip.scale.x = s; flip.add(hand.mesh); h.add(flip); h.scale.setScalar(HS); this.hip.add(tubeM, h); let cuff = null;
-        if (suit) { cuff = toy(once('cuff', () => { const k = kit(); k.add(G.cyl(0.13, 0.134, 0.1, 0.03, 24), '#ffffff', [0, -0.045, 0]); k.add(G.cyl(0.15, 0.156, 0.1, 0.035, 24), SUIT, [0, -0.125, 0]); return k.geo(); })); this.hip.add(cuff); }
+        const tubeM = limb(dressed ? SL : fur), h = group(), flip = group(), hand = new Hand(glove); flip.scale.x = s; flip.add(hand.mesh); h.add(flip); h.scale.setScalar(HS); this.hip.add(tubeM, h); let cuff = null;
+        if (dressed) { cuff = toy(once('cuff' + SL, () => { const k = kit(); k.add(G.cyl(0.13, 0.134, 0.1, 0.03, 24), look.trim || '#ffffff', [0, -0.045, 0]); k.add(G.cyl(0.15, 0.156, 0.1, 0.035, 24), SL, [0, -0.125, 0]); return k.geo(); })); this.hip.add(cuff); }
         return { s, tube: tubeM, h, hand, cuff, w: new T3.Vector3(), e: new T3.Vector3(), q: new T3.Quaternion(), f: new Float32Array(NV), g: new Float32Array(NV), lag: new T3.Vector3(), sw: 0, wrist: new T3.Vector3(), elbow: new T3.Vector3() };
       });
       this.root.traverse((o) => { if (o.isMesh && !o.userData.ink && o.material === S.plain) o.receiveShadow = true; });
@@ -253,5 +270,5 @@
       if (this.mouth.visible && this.mouthAt !== m) { this.mouthAt = m; let k = 0; while (k < OPEN.length - 2 && m > OPEN[k + 1]) k++; const u = clamp((m - OPEN[k]) / (OPEN[k + 1] - OPEN[k])), A = this.f.mouth.sets[k], B = this.f.mouth.sets[k + 1], p = this.mouth.geometry.attributes.position, O = p.array; for (let q = 0; q < O.length; q++) O[q] = A[q] + (B[q] - A[q]) * u; p.needsUpdate = true; }
     }
   }
-  S.Bear = Bear; S.POSE = POSE; S.headF = headF; S.STRIDE = STRIDE; S.parts = parts; S.warm = [parts.head, parts.ears, parts.fur, parts.suit, parts.seat, S.HAND.build, faceParts, suitArt];
+  S.Bear = Bear; S.POSE = POSE; Object.assign(S, { arm, both, hang, addPose, EARS, EYE: [EX, EY] }); S.headF = headF; S.suitF = suitF; S.STRIDE = STRIDE; S.parts = parts; S.warm = [parts.head, parts.ears, parts.fur, parts.suit, parts.seat, S.HAND.build, faceParts, suitArt];
 })();

@@ -77,10 +77,10 @@
   }
 
   class Hand {
-    constructor() {
+    constructor(mat) {
       const B = (this.B = build()), g = new T3.BufferGeometry(); this.m = new Float32Array((REST + 1) * 12); this.m.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], REST * 12); this.last = new Float32Array(NV).fill(99); this.pad = 1; this.tips = Array(NF * 2 + 1).fill(0).map(() => new T3.Vector3());
       ['position', 'normal'].forEach((k) => { const a = new T3.BufferAttribute(B.g.attributes[k].array.slice(), 3); a.setUsage(T3.DynamicDrawUsage); g.setAttribute(k, a); }); g.setAttribute('color', B.g.attributes.color.clone()); g.setIndex(B.g.index);
-      this.mesh = toy(g); this.mesh.frustumCulled = this.mesh.userData.ink.frustumCulled = false;
+      this.mesh = toy(g, mat ? { mat } : {}); this.mesh.frustumCulled = this.mesh.userData.ink.frustumCulled = false;
     }
     set(v) {
       let e = 0; for (let i = 0; i < NV; i++) e = max(e, abs(v[i] - this.last[i])); if (e < 0.002) return; this.last.set(v);

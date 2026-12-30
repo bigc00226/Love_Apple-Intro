@@ -40,7 +40,8 @@
   const toT = () => clamp(scrollY / room()) * END, goT = (t) => scrollTo(0, (t / END) * room());
   let T = 0, clock = 0, life = 0, playing = false, playT = 0, wipe = null;
   const setPlay = (v) => { playing = v; playT = toT(); root.classList.toggle('playing', v); $('#play').setAttribute('aria-pressed', v); $('#play').setAttribute('aria-label', v ? '一時停止' : '自動再生'); };
-  const jump = (t, play = false) => { if (still) { goT(t); return; } if (!wipe) wipe = { a: 0, t, play, done: false }; };
+  /* asked again while the curtain moves: aim for the new place, or close it again from where it is */
+  const jump = (t, play = false) => { if (still) { goT(t); return; } if (!wipe) wipe = { a: 0, t, play, done: false }; else if (!wipe.href && !wipe.done) { wipe.t = t; wipe.play = play; } else if (!wipe.href) wipe = { a: clamp(2.12 - wipe.a), t, play, done: false }; }, aim = () => (wipe && !wipe.done && !wipe.href ? wipe.t : toT());
   $('#play').onclick = () => { allowMotion(); if (!playing && toT() > END - 0.5) return jump(0, true); setPlay(!playing); };
   $('#again').onclick = () => jump(0, !still);
   $('#move').onclick = () => { allowMotion(); setPlay(true); };
@@ -52,7 +53,7 @@
     if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('button, a')) return;
     if (e.key === ' ') { e.preventDefault(); $('#play').click(); return; }
     if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(e.key)) setPlay(false);
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = e.key === 'ArrowRight' ? 1 : -1, t = toT(); let i = SC.findIndex((s) => s.at > t + 0.2); if (i < 0) i = SC.length; i = d > 0 ? i : i - 2; jump(i < 0 ? 0 : i >= SC.length ? END : SC[i].at + 0.05, playing); }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const d = e.key === 'ArrowRight' ? 1 : -1, t = aim(); let i = SC.findIndex((s) => s.at > t + 0.2); if (i < 0) i = SC.length; i = d > 0 ? i : i - 2; jump(i < 0 ? 0 : i >= SC.length ? END : SC[i].at + 0.05, playing); }
   });
 
   /* ---------- overlay ---------- */
@@ -111,6 +112,7 @@
     /* less motion: chapters stand still and the scenery rests, only the bears keep waving, blinking and looking */
     if (still) { const t = toT(); T = 0; HOLD.forEach(([a, b]) => { if (t >= a) T = b; }); draw(); return; }
     clock += dt;
+    if (playing && !wipe && Math.abs(toT() - playT) > 0.9) setPlay(false); /* the page was moved another way, e.g. by its scroll bar */
     if (playing && !wipe) { playT += dt; if (playT >= END) { playT = END; goT(END); setPlay(false); } else goT(playT); }
     runWipe(dt); if (!wipe || wipe.done) { const g = toT(); T += (g - T) * (1 - Math.exp(-dt * 6.5)); if (Math.abs(g - T) < 0.0005) T = g; }
     draw();
@@ -130,8 +132,10 @@
       W = S.film.build(scene); W.key.castShadow = !lite; const sh = W.key.shadow; sh.mapSize.set(2048, 2048); Object.assign(sh.camera, { left: -8.5, right: 8.5, top: 8, bottom: -7, near: 1, far: 30 }); sh.normalBias = 0.035; sh.bias = -0.0004;
       await rest(); resize(); T = toT(); S.film.frame(W, T, clock, cam, size); R.compile(scene, cam); scene.traverse((o) => { if (o.material && o.material.map) R.initTexture(o.material.map); }); W.land.userData.tex.forEach((t) => R.initTexture(t));
     } catch (e) { console.error(e); return plain(e.message); }
-    addEventListener('resize', resize); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', measure);
+    addEventListener('resize', () => { resize(); if (playing && !wipe) goT(playT); }); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', measure);
     cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); location.reload(); });
+    /* the top page links here: #3 opens chapter 3, #play starts the film (behind the pink curtain that closed on the top page) */
+    { const h = location.hash.slice(1), n = SC[+h - 1]; if (n) { goT(n.at + 0.05); T = toT(); } if (n || h === 'play') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* framed preview */ } if (h === 'play') { goT(0); T = 0; } if (!still) wipe = { a: 1, t: T, play: true, done: false }; } }
     draw(); root.classList.add('on'); window.ready = 1;
     if (!/[?&]hold/.test(location.search)) requestAnimationFrame((t) => { last = t; tick(t); });
   })();
