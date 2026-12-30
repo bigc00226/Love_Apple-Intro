@@ -67,15 +67,12 @@
     const eye = (s) => { const k = kit(); k.add(G.ball(), '#1b1518', [0, 0, 0], [0, s * 0.3, 0], [0.054, 0.071, 0.03]); k.add(G.ball(), '#ffffff', [-0.016, 0.026, 0.024], [0, 0, 0], [0.02, 0.022, 0.012]); k.add(G.ball(), '#ffffff', [0.018, -0.024, 0.025], [0, 0, 0], [0.009, 0.01, 0.007]); return k.geo(); };
     const rel = (g, cx, cy) => at(g).translate(-cx, -cy, -z);
     const st = (pts, cx, w = 0.0165) => rel(stroke(pts.map(([x, y]) => [cx + x, EY + y]), w, INK, headF, 0.004), cx, EY);
-    /* staring: a big round eye, the pupil is a part of its own so that it can look about */
-    const round = (s) => { const k = kit(); k.add(G.ball(), '#1b1518', [0, 0.012, -0.004], [0, s * 0.3, 0], [0.108, 0.124, 0.03]); k.add(G.ball(), '#ffffff', [0, 0.012, 0.006], [0, s * 0.3, 0], [0.091, 0.107, 0.031]); return k.geo(); };
-    { const k = kit(); k.add(G.ball(), '#1b1518', [0, 0, 0], [0, 0, 0], [0.047, 0.055, 0.016]); k.add(G.ball(), '#ffffff', [-0.014, 0.02, 0.012], [0, 0, 0], [0.016, 0.018, 0.008]); f.dot = k.geo(); }
     f.eye = {};
     [-1, 1].forEach((s) => {
       const c = s * EX, k = kit();
       k.add(st([[0.05 * s, 0.048], [0, 0.026], [-0.048 * s, 0.002]], c)); k.add(st([[0.05 * s, -0.044], [0, -0.022], [-0.048 * s, 0.002]], c));
       const q = kit(); q.add(st([[0.082 * s, 0.078], [0.01 * s, 0.04], [-0.072 * s, 0.002]], c, 0.0205)); q.add(st([[0.082 * s, -0.07], [0.01 * s, -0.034], [-0.072 * s, 0.002]], c, 0.0205));
-      f.eye[s] = { open: eye(s), stare: round(s), tight: q.geo(), squint: k.geo(), closed: st([[-0.07, 0.012], [-0.036, -0.022], [0, -0.032], [0.036, -0.022], [0.07, 0.012]], c), smile: st([[-0.062, -0.026], [-0.034, 0.014], [0, 0.028], [0.034, 0.014], [0.062, -0.026]], c) };
+      f.eye[s] = { open: eye(s), tight: q.geo(), squint: k.geo(), closed: st([[-0.07, 0.012], [-0.036, -0.022], [0, -0.032], [0.036, -0.022], [0.07, 0.012]], c), smile: st([[-0.062, -0.026], [-0.034, 0.014], [0, 0.028], [0.034, 0.014], [0.062, -0.026]], c) };
     });
     f.brow = stroke([[-0.032, 0], [0, 0.008], [0.032, 0]], 0.0105, INK);
     const nz = S.onSurface(headF, 0, -0.098, 1.2), n = kit();
@@ -180,7 +177,6 @@
       [-1, 1].forEach((s) => {
         const e = group(); e.position.set(s * EX, EY, f.z); this.eyes[s] = { g: e };
         for (const k in f.eye[s]) { const m = new T3.Mesh(f.eye[s][k], S.plain); e.add(m); this.eyes[s][k] = m; }
-        this.eyes[s].dot = new T3.Mesh(f.dot, S.plain); this.eyes[s].dot.rotation.y = s * 0.3; this.eyes[s].stare.add(this.eyes[s].dot);
         const b = new T3.Mesh(f.brow, S.plain); b.position.set(s * 0.2, 0.135, S.onSurface(headF, s * 0.2, 0.135, 1.2) + 0.004); b.rotation.y = s * 0.25; this.head.add(e, b); this.eyes[s].brow = b;
       });
       this.head.add(new T3.Mesh(f.nose, S.plain)); { const mg = new T3.BufferGeometry(), a = f.mouth.g.attributes; mg.setAttribute('position', a.position.clone()); mg.setAttribute('normal', a.normal); mg.setAttribute('color', a.color); mg.setIndex(f.mouth.g.index); this.mouth = new T3.Mesh(mg, S.plain); this.mouth.frustumCulled = false; this.head.add(this.mouth); }
@@ -265,11 +261,10 @@
         else tube(a.tube, t0, E1, W, Hg, 0.165, 0.138, 0.1 * HS * 0.985, 1);
       });
       /* face */
-      const eyes = o.eyes || 'open', bl = clamp(o.blink || 0), gz = o.gaze || Z3;
+      const eyes = o.eyes || 'open', bl = clamp(o.blink || 0), gz = o.gaze || Z3, wd = o.wide || 0; /* wide: the same eye, opened further (0..1) */
       [-1, 1].forEach((s) => {
         const e = this.eyes[s]; for (const k in this.f.eye[s]) e[k].visible = k === eyes;
-        e.open.scale.y = max(0.12, 1 - bl); e.open.position.set(clamp(l[0], -0.4, 0.4) * 0.03 + gz[0] * 0.024, gz[1] * 0.018, -0.004 * abs(gz[0]));
-        if (eyes === 'stare') { e.stare.scale.y = max(0.12, 1 - bl); e.dot.position.set(clamp(gz[0], -1, 1) * 0.04, 0.012 + clamp(gz[1], -1, 1) * 0.045, 0.034 - 0.012 * abs(gz[0])); }
+        e.open.scale.set(1 + 0.4 * wd, (1 + 0.46 * wd) * max(0.12, 1 - bl), 1 + 0.2 * wd); e.open.position.set(clamp(l[0], -0.4, 0.4) * 0.03 + gz[0] * 0.024, gz[1] * 0.018 + 0.01 * wd, -0.004 * abs(gz[0]));
         e.brow.rotation.z = s * (o.brow || 0); e.brow.position.y = 0.128 + (o.browY || 0);
       });
       const m = o.mouth === undefined ? 0 : clamp(o.mouth); this.mouth.visible = m > 0.05;

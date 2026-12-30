@@ -42,6 +42,9 @@
   /* holding hands: client uses his left side arm (screen right), she the other one */
   const link = arm('grip', [0.66, 0.66, 0.24], [0.42, -0.72, 0.55], [-0.1, -0.6, 0.8], [0.4, 0.1, -1], 0.52), link2 = arm('relax', [0.66, 0.66, 0.24], [0.42, -0.72, 0.55], [0.1, 0.6, -0.8], [0.4, 0.1, -1], 0.52);
   addPose('linkR', { R: link, L: hang }); addPose('linkL', { L: link2, R: hang });
+  /* one hand behind the back with the present, the other in hers; then both carry the box, each with the inner hand under it */
+  addPose('hide', { R: link, L: arm('hold', [0.5, 0.66, -0.52], [-0.2, -0.5, -0.84], [-0.97, 0.1, 0.12], [0.8, 0.1, -0.6], 0.62) });
+  const under = arm('palm', [0.42, 0.56, 0.5], [0.4, 0.12, 0.9], [-0.05, 0.99, -0.12], [0.7, -0.6, -0.4]); addPose('shareR', { R: under, L: hang }); addPose('shareL', { L: under, R: hang });
   addPose('push', { R: arm('point', [0.4, 1.3, 0.8], [-0.12, -0.52, 0.84], [-0.1, -0.85, -0.52], [0.95, -0.1, -0.3], 0.72), L: hang, body: [0.12, 0, 0], head: [0.04, 0, 0] });
   /* bracing for the crash: fists up at the cheeks, shoulders drawn in */
   addPose('brace', both(arm('fist', [0.46, 1.12, 0.5], [-0.42, 0.86, 0.3], [-0.55, -0.2, -0.8], [0.85, -0.6, -0.1], 0.72), { body: [0.1, 0, 0], head: [0.06, 0, 0] }));
